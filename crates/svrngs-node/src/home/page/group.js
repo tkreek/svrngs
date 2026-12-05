@@ -128,9 +128,9 @@ export const colour = (id) => {
   return hash;
 };
 // Each place of a group's section, in the order it draws them: the index,
-// its people, its folder, the links made here, leaving, removals, who is
-// visiting, the shelf, and its link to a screen (`show`). A file that
-// draws nothing draws nothing here.
+// its people, its folder, the links made here, leaving, removals, its
+// guest limit and who is visiting, the shelf, and its link to a screen
+// (`show`). A file that draws nothing draws nothing here.
 export const PLACES = /** @type {const} */ ([
   'index',
   'people',
@@ -138,6 +138,7 @@ export const PLACES = /** @type {const} */ ([
   'links',
   'leave',
   'removals',
+  'slots',
   'visits',
   'shelf',
   'show',

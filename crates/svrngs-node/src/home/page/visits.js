@@ -140,10 +140,16 @@ function Visits({ g: group, s: state, home }) {
       <h3>Visiting now</h3>
       <${Visiting} vs=${others} rows=${rows} />
     `;
-  const each = group.slots;
-  const slots = each != null && html`<${Slots} g=${group} n=${each} home=${home} />`;
-  return html`${slots}${unknown}${hosted}${now}`;
+  return html`${unknown}${hosted}${now}`;
 }
 
-/** @type {{ visits: (props: PlaceProps) => Drawn }} */
-export const view = { visits: Visits };
+// The guest limit, a place of its own: how a group is run, so layout B
+// folds it under Manage this group, apart from who is visiting now.
+/** @param {PlaceProps} props */
+function SlotsPlace({ g: group, s: state, home }) {
+  if (!state.people || group.slots == null) return null;
+  return html`<${Slots} g=${group} n=${group.slots} home=${home} />`;
+}
+
+/** @type {{ visits: (props: PlaceProps) => Drawn, slots: (props: PlaceProps) => Drawn }} */
+export const view = { visits: Visits, slots: SlotsPlace };

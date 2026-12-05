@@ -1440,19 +1440,21 @@ is frozen at `/?ui=a`, linked from nowhere, and goes within a couple of weeks
 of 2026-11-06 (the operator). An old `/?ui=b` bookmark opens B
 (`home/page/home-reading.js` `first`, `home/page/grouped.js`).
 
-B's workspace is what is, then what is done. Under the banner, first what
-needs the person: a new version to review (`home/page/grouped.js`
-`Notice`). Then what a person opens the page for: **Shared apps**, the app
-index. Then **People**, the door and any removals, drawn whole at any
+B's workspace leads with what a person does there most. Under the banner,
+first what needs the person: a new version to review (`home/page/grouped.js`
+`Notice`). Then every invitation and device-link control, unfolded, one
+row of buttons that wraps (#25: they were last). Then two columns, one on
+a narrow window (`look.css` `.group-cols`). On the left what a person
+opens the page for: **Shared apps**, the app index, with **Add an app**
+under it. On the right **People**, the door and any removals, drawn whole at any
 size under its own heading, never folded or said as a count: a lit cell
-says who is on at a glance. Then **Shared files**: **Open shared files
+says who is on at a glance. Then who you have over, with who else is
+visiting. Then **Shared files**: **Open shared files
 in Finder**, or "in your file manager" off a Mac, opens the group's folder
 in a window of its own, each of several folders named by its own name, and
 **Folder location**, closed at first, says where it is
-(`home/page/group-folder.js`). After those, what is done now and then: who
-you have over, with who else is visiting, and every invitation and
-device-link control, unfolded, one row of buttons that wraps. Last the folds: **Add an
-app** opens on what an app here is, a folder under `apps` in the group's
+(`home/page/group-folder.js`). **Add an app** opens on what an app here
+is, a folder under `apps` in the group's
 shared files that anyone in it can put there, and where that folder is
 opened from: the thing a group extends leads. Under it the shelf, whose
 apps are said to be examples, to use or to change, never the list of what
@@ -1463,9 +1465,10 @@ boxes, never in their legend, a link to how they're made and changed
 to a bring is told to a screen reader; and last, on the home page alone,
 the other way to add something, a program running here lent from **This
 computer** (`home/page/grouped.js` `GroupPlaces`, `home/ui/shelf.js`,
-`home/page/shelf.js`); **Manage this group** holds the
-presentation screen, handover and leave (`home/page/grouped.js`
-`GroupPlaces`).
+`home/page/shelf.js`); last, under both columns,
+**Manage this group**, folded, holds the guest limit, the presentation
+screen, handover and leave (`home/page/grouped.js` `GroupPlaces`,
+`home/page/visits.js` `SlotsPlace`).
 **This computer** holds what acts as you, running-program discovery, and
 lending/sign-in/limit controls; then **Connection**: direct connections
 for this WiFi, and **Check the connection now**, whose answer is said

@@ -154,29 +154,38 @@ export function ArrivalLinks({ s: state, g: group }) {
   return html`<p>${state.grouped && group && html`<a href=${address('groups', group.id)}>Continue to ${group.name ?? 'your group'}</a> `}<a href="/">All your groups</a></p>`;
 }
 
-// A group's page, what is before what is done: what they share, which is
-// what a person opens the page for, then who is here, the door, always
-// drawn whole, a doorbell lit for each person who is on, however many,
-// then its files. After those, what a person does to the
-// group now and then: who they have over, with who else is visiting, and
-// the invitation buttons, never folded with leaving. Last the folds.
+// A group's page: first what a person does there most, inviting someone,
+// under its banner (#25: Invite people was last, under the guest limit).
+// Then two columns, one on a narrow window (look.css `.group-cols`): what
+// they share, which is what a person opens the page for, with Add an app
+// under it, its own kind; beside it who is here, the door, always drawn
+// whole, a doorbell lit for each person who is on, however many, then who
+// is visiting and its files. Last how the group is run, folded: its guest
+// limit, its screen and leaving.
 // "Add an app" opens on what an app here is, a folder anyone can put in
 // the group's files, so the shelf's apps under it read as the examples
 // they are, never as the list of what a group may have.
 // An app's address and its WiFi line are in its own cell's popover
 // (wifi.js `Address`), being about that app, not about managing the group.
-// People's heading takes the focus when someone is removed (people.js).
+// People's heading takes the focus when someone is removed (people.js), so
+// the door follows it directly.
 /** @param {{ draw: (names: readonly PlaceName[]) => Drawn }} props */
 export function GroupPlaces({ draw }) {
   return html`
-    <h2>Shared apps</h2>
-    ${draw(['index'])}
-    <h2 tabindex="-1">People</h2>
-    ${draw(['people', 'removals'])}
-    <h2>Shared files</h2>
-    ${draw(['folder'])}
-    ${draw(['visits', 'links'])}
-    <details class="group-place"><summary>Add an app</summary><p>An app here is a folder in this group’s shared files, under apps: a page, index.html, and whatever it needs. Put one there, and everyone in the group can open it under Shared apps. Shared files, on this page, opens the group’s folder.</p>${draw(['shelf'])}</details>
-    <details class="group-place"><summary>Manage this group</summary>${draw(['show', 'leave'])}</details>
+    ${draw(['links'])}
+    <div class="group-cols">
+      <div>
+        <h2>Shared apps</h2>
+        ${draw(['index'])}
+        <details class="group-place"><summary>Add an app</summary><p>An app here is a folder in this group’s shared files, under apps: a page, index.html, and whatever it needs. Put one there, and everyone in the group can open it under Shared apps. Shared files, on this page, opens the group’s folder.</p>${draw(['shelf'])}</details>
+      </div>
+      <div>
+        <h2 tabindex="-1">People</h2>
+        ${draw(['people', 'removals', 'visits'])}
+        <h2>Shared files</h2>
+        ${draw(['folder'])}
+      </div>
+    </div>
+    <details class="group-place"><summary>Manage this group</summary>${draw(['slots', 'show', 'leave'])}</details>
   `;
 }

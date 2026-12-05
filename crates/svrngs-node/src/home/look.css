@@ -256,6 +256,12 @@ body.layout-b section[data-colour] { border-top: 0; padding-top: 0; }
 /* "Add an app" opens straight to the shelf: its own heading, in other words, is the fold's. */
 .group-place > section > h3:first-child { display: none; }
 .grouped-notice { border-left: 0.3rem solid var(--link); padding-left: 0.75rem; }
+/* A group's page in two columns (grouped.js `GroupPlaces`): what it shares
+   on the left, who is here and its files on the right, so the page reads
+   across a wide window rather than down a third of it; one column on a
+   narrow one. The left is the wider: forty things are a screen of cells. */
+.group-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 2rem; align-items: start; }
+@media (width < 48rem) { .group-cols { grid-template-columns: minmax(0, 1fr); } }
 body.layout-b #again { display: none; }
 body.layout-b:has(.grouped-nav[data-view="computer"]) #again { display: block; }
 body.layout-b:has(.grouped-nav:not([data-view="groups"])) #intro { display: none; }
@@ -266,4 +272,4 @@ body.layout-b:has(.grouped-nav:not([data-view="groups"])) #intro { display: none
    the level is for whoever cannot see the size. */
 body.layout-b #home > h1, body.layout-b section[data-colour] > h1 { margin: 0 0 0.5rem; padding: 0; border: 0; background: none; color: inherit; font-size: 1.75rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; }
 body.layout-b section[data-colour] > h1 { padding: 0.25rem 0.5rem; border: var(--rule); background: var(--group); color: var(--on-colour); }
-body.layout-b section[data-colour] > h2 { margin: 1.17rem 0; padding: 0; border: 0; background: none; color: inherit; font-size: 1.17rem; font-weight: 700; line-height: inherit; letter-spacing: 0; }
+body.layout-b .group-cols > div > h2 { margin: 1.17rem 0; padding: 0; border: 0; background: none; color: inherit; font-size: 1.17rem; font-weight: 700; line-height: inherit; letter-spacing: 0; }

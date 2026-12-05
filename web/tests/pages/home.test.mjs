@@ -832,13 +832,13 @@ test('the words outside the index’s cells are the same for 8 things and for 40
   assert.deepEqual(many, few);
 });
 
-// A group's page is what is, then what is done: under the banner what
-// needs the person, then what the group shares, its people and its files;
-// after those who you have over, who else is visiting, and inviting; then
-// the folds. Planted, watched failing: grouped.js `GroupPlaces` drawing
-// who is visiting and the invitations under People, above Shared apps, as
-// it did.
-test('a group’s page is its banner, what needs you, what they share, its people, then inviting', async () => {
+// A group's page leads with what a person does there most: under the
+// banner what needs the person, then inviting; then two columns, what the
+// group shares with Add an app under it, beside its people, who you have
+// over, who else is visiting, and its files; then how it is run, folded
+// (#25: inviting was last, under the guest limit). Planted, watched
+// failing: grouped.js `GroupPlaces` drawing the invitations last, as it did.
+test('a group’s page is its banner, what needs you, inviting, then what they share beside its people', async () => {
   const visiting = [
     { id: 'v1', guest: 'jo', host: 'ada', host_key: ADA, until: 1_893_000_000, yours: true },
     { id: 'v2', guest: 'sy', host: 'bo', host_key: BO, until: 1_893_000_000, yours: false },
@@ -850,21 +850,24 @@ test('a group’s page is its banner, what needs you, what they share, its peopl
   const page = await home(answers, '/?group=house');
   const [banner] = page.all('#group-house > h1');
   assert.equal(banner.nextSibling.attributes.class, 'grouped-notice');
+  // The section's own children, and each column's (`.group-cols`).
+  const placed = (at) =>
+    at.parentNode.id === 'group-house' || at.parentNode.parentNode?.className === 'group-cols';
   const heads = page
     .all('#group-house *')
-    .filter((at) => at.parentNode.id === 'group-house')
+    .filter(placed)
     .filter(
       (at) => ['h2', 'h3', 'details'].includes(at.localName) || at.className === 'publication',
     )
     .map((at) => (at.localName === 'details' ? words(at.firstChild) : words(at)));
   assert.deepEqual(heads, [
+    'Invite people',
     'Shared apps',
+    'Add an app',
     'People',
-    'Shared files',
     'Who you have over',
     'Visiting now',
-    'Invite people',
-    'Add an app',
+    'Shared files',
     'Manage this group',
   ]);
 });
@@ -882,9 +885,13 @@ test('people are a door drawn whole, a cell lit for each computer on', async () 
   answers['GET /v1/lends?namespace=house'] = () => held;
   const page = await home(answers, '/?group=house');
   const cells = () => page.all('#group-house .door > li');
-  const heads = page.all('#group-house > h2').map(words);
+  const heads = page.all('#group-house .group-cols > div > h2').map(words);
   assert.ok(heads.includes('People'), heads.join());
-  assert.equal(page.all('#group-house > ul.door').length, 1, 'the door is in no fold');
+  assert.equal(
+    page.all('#group-house .group-cols > div > ul.door').length,
+    1,
+    'the door is in no fold',
+  );
   assert.deepEqual([cells().length, cells().filter((at) => at.className === 'on').length], [9, 0]);
   answer(lends({ unanswered: [{ person: 'bo', person_key: BO }] }));
   await page.settle();
@@ -912,13 +919,13 @@ test('Add an app leads with what an app is, then svrngs’s examples, then the o
     answers['GET /v1/lends?namespace=house'] = lends({ lent, shelf });
     const page = await home(answers, '/?group=house');
     const fold = page
-      .all('#group-house > details')
+      .all('#group-house details')
       .find((at) => words(at.firstChild) === 'Add an app');
     const within = (at) => at && (at === fold || within(at.parentNode));
     const parts = page
-      .all('#group-house > details *')
+      .all('#group-house details *')
       .filter((at) => within(at) && ['p', 'legend'].includes(at.localName));
-    const links = page.all('#group-house > details section a');
+    const links = page.all('#group-house details section a');
     return [parts.map(words).filter(Boolean), links.map((link) => link.attributes.href)];
   };
   const IS =
