@@ -128,11 +128,10 @@ export const FILES = /** @type {const} */ ([
   'update-line',
 ]);
 
-// What the address says was done here (home-page.js `SAID`).
-const DONE = /** @type {const} */ ([
-  'made',
-  'joined',
-  'left',
+// What the address says was done here (home-page.js `SAID`): a write, or
+// what the connection check answered (home.rs `connection`), which the page
+// says beside the check, never at its top (#25).
+export const CHECKED = /** @type {const} */ ([
   'stayed',
   'stayed-own',
   'moved',
@@ -140,6 +139,7 @@ const DONE = /** @type {const} */ ([
   'backup',
   'nowhere',
 ]);
+const DONE = /** @type {const} */ (['made', 'joined', 'left', ...CHECKED]);
 /** @typedef {'none' | typeof DONE[number]} Done */
 /** @param {Said} query @returns {Done} */
 const done = (query) => DONE.find((said) => said in query) ?? 'none';

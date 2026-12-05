@@ -27,18 +27,14 @@ import * as play from './play.js?v=__VERSION__';
 /** @import { Told } from './group-reading.js?v=__VERSION__' */
 /** @import * as HOME from './home-reading.js?v=__VERSION__' */
 
+// What a part means, in the page's words, under its heading (#25: "Can
+// decide for you" said nothing of what it is).
 const NOTES = {
+  reads: 'Apps in your groups that read and write their own entries as you, when you open them.',
   opens: 'Each Stop holds from the app’s next request.',
+  wifi: 'What you lend that phones and computers on this WiFi can open.',
   play: 'Programs running as you, in containers and sandboxes too, reach these while Play is on.',
-};
-
-const GROUPED_NOTES = {
-  ...NOTES,
-  reads: 'Apps in your groups that can read and write shared data as you.',
-  knows: 'Identity permission: apps only see your display name, not private data.',
-  wifi: 'Apps currently open to other devices on this local WiFi network.',
-  decides:
-    'Devices that hold your membership in each group and can approve or stop app permissions (listed by group).',
+  decides: 'Your computers and phones in each group: each can say yes, or Stop, as you.',
 };
 
 /**
@@ -188,10 +184,9 @@ export function Acting({ s: homeState, home }) {
     play: play.part(),
     decides,
   };
-  const notes = homeState.grouped ? GROUPED_NOTES : NOTES;
   const rereading = !ready && html`<p class="said">Reading your groups…</p>`;
   return html`
-    <${Acts} parts=${parts} notes=${notes} open=${state.folds?.acts} send=${send} />
+    <${Acts} parts=${parts} notes=${NOTES} open=${state.folds?.acts} send=${send} />
     ${rereading}
   `;
 }

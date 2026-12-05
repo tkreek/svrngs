@@ -205,7 +205,7 @@ export function Group({ g: group, notice, ...props }) {
   const made = group.made && html`<small> (${whose(group.made)})</small>`;
   return html`
     <section id=${`group-${group.id}`} data-colour=${colour(group.id)} hidden=${props.hidden}>
-      <${props.grouped ? 'h1' : 'h2'}>${props.grouped && html`<span class="kind">Group</span>`}${heading}${made}<//>
+      <${props.grouped ? 'h1' : 'h2'}>${props.grouped && html`<small class="kind">Group </small>`}${heading}${made}<//>
       ${notice}
       ${below(group, name, props)}
       ${group.fallback && html`<details class="said"><summary>Connection details</summary><p>${withTips(BACKUP[group.fallback](name))}</p></details>`}

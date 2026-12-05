@@ -298,9 +298,12 @@ test('a lend from what runs here is in the index and in What you lend at once', 
       },
     ),
   });
-  // Before a look and after one that found something, the button and the
-  // lines say it all: no words beside them.
-  const look = ['Look for programs running on this computer'];
+  // Before a look and after one that found something, one line says what
+  // the look is for (#25), then the button and the lines say the rest.
+  const look = [
+    'It looks for web apps and services already running on this computer, so you can share one with a group.',
+    'Look for programs running on this computer',
+  ];
   assert.deepEqual(at.text('#running > p'), look);
   await at.press('#running button', 'Look for programs');
   assert.deepEqual(at.text('#running > p'), look);
@@ -329,7 +332,10 @@ test('a lend from what runs here is in the index and in What you lend at once', 
     'Your group’s terms, as ben wrote in house’s programs/notes.txt: readers: key x-notes-key.',
   ]);
   assert.equal(posted.length, 1);
-  assert.deepEqual(at.text('#lent > p'), ['You lend nothing yet.']);
+  assert.deepEqual(at.text('#lent > p'), [
+    'You lend nothing yet.',
+    'To lend an app, start it on this computer, then find it above, under Already running here.',
+  ]);
   await at.press(`${row} button`, 'Yes, lend it');
   assert.deepEqual(posted, [
     { port, name: 'notes', kind: 'notes', groups: ['house'], terms: null, pid: null, start: null },
@@ -671,7 +677,10 @@ test('three changes to a lend are each read again in place', async () => {
   await press('Stop lending');
   assert.ok(said[0].startsWith('shelf: lent to house, 0 of 4 using it now.'), said[0]);
   assert.ok(said[1].startsWith('shelf: lent to house, 0 using it now.'), said[1]);
-  assert.deepEqual(listed(), ['You lend nothing yet.']);
+  assert.deepEqual(listed(), [
+    'You lend nothing yet.',
+    'To lend an app, start it on this computer, then find it above, under Already running here.',
+  ]);
   assert.deepEqual(posted, [{ limit: 4 }, { limit: null }, 'stop']);
   assert.equal(traced(at, 'HOME: again: '), 3, at.lines().join('\n'));
   assert.deepEqual([at.went, at.unanswered], [[], []]);

@@ -1467,9 +1467,9 @@ computer** (`home/page/grouped.js` `GroupPlaces`, `home/ui/shelf.js`,
 presentation screen, handover and leave (`home/page/grouped.js`
 `GroupPlaces`).
 **This computer** holds what acts as you, running-program discovery, and
-lending/sign-in/limit controls,
-with **Check the connection now**, whose answer lands on that page, and
-the page's address. Joining, making a group, opening a link and groups left
+lending/sign-in/limit controls; then **Connection**: direct connections
+for this WiFi, and **Check the connection now**, whose answer is said
+beside it, never at the page's top (#25); then the page's address. Joining, making a group, opening a link and groups left
 each have a destination from the overview. How this computer reaches a
 group the public way is said after the group's controls, under
 **Connection details**, closed at first, on both layouts (`home/page/group.js`);

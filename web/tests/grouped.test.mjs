@@ -85,17 +85,14 @@ test('withTips adds plain-English tooltips for jargon without altering text cont
   for (const line of lines) {
     const out = withTips(line);
     assert.equal(words(out), line, 'text content stays exact');
-    const spans = (Array.isArray(out) ? out : [out]).filter(
-      (node) => typeof node === 'object' && node?.props?.class === 'tip',
-    );
+    const spans = out.filter((node) => typeof node === 'object' && node?.type === 'abbr');
     assert.ok(spans.length >= 2, `expected tooltips in: ${line}`);
     for (const span of spans) {
-      assert.equal(span.props.tabindex, '0');
-      assert.ok(span.props['data-tip'].length > 10);
-      assert.ok(!/relay|node|key/i.test(span.props['data-tip']), span.props['data-tip']);
+      assert.ok(span.props.title.length > 10);
+      assert.ok(!/relay|node|key|server/i.test(span.props.title), span.props.title);
     }
   }
-  assert.equal(withTips('Plain sentence.'), 'Plain sentence.');
+  assert.deepEqual(withTips('Plain sentence.'), ['Plain sentence.']);
 });
 
 test('This computer separates Connection from permissions, labels groups, and explains scanning and lending', async () => {
@@ -158,21 +155,21 @@ test('This computer separates Connection from permissions, labels groups, and ex
     page.text('#connection').join().includes('Direct connections'),
     'Direct connections lives under Connection',
   );
-  assert.ok(page.all('#connection .tip').length >= 3, 'jargon phrases have tooltips');
+  assert.ok(page.all('#connection abbr').length >= 3, 'jargon phrases have tooltips');
   assert.ok(
-    page.text('#acts').join().includes('Identity permission:'),
-    'Knows who you are explains permission context',
+    page.text('#acts').join().includes('What you open knows your name.'),
+    'Knows who you are says what it knows',
   );
   assert.ok(
-    page.text('#acts').join().includes('approve or stop app permissions'),
-    'Can decide for you explains permission context',
+    page.text('#acts').join().includes('each can say yes, or Stop, as you'),
+    'Can decide for you says what deciding is',
   );
   assert.ok(
-    page.text('#running p.hint')[0]?.includes('Scans local ports'),
+    page.text('#running > p').some((p) => p.includes('already running on this computer')),
     'Already running here explains what it scans for and why',
   );
   assert.ok(
-    page.text('#lent p.hint')[0]?.includes('Already running here'),
+    page.text('#lent > p').some((p) => p.includes('Already running here')),
     'What you lend hints how to lend when empty',
   );
   assert.deepEqual(page.text('#group-demo > h1 .kind'), ['Group']);

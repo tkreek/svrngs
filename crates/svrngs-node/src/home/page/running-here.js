@@ -232,13 +232,16 @@ function Rules({ row: { name, rules = {}, can = [] }, home }) {
   </details>`;
 }
 
+// What "Look for programs" looks at, and why, said once it can share (#25).
+const SCANS = html`<p>It looks for web apps and services already running on this computer, so you can share one with a group.</p>`;
+
 // The programs svrngs runs (GET /run's rows), read as it is drawn and on
 // each of HOME's rounds, so one started from a lend's row is listed; each
 // with Start or Stop, and its rules where any can be set. Drawn with
 // `shares`, the look, once in a group; `home` is HOME's `dispatch`, told
 // once a program's rules are saved.
-/** @param {{ shares: Drawn | null, round: HOME.State['round'], home: Home, grouped?: boolean }} props */
-function Runs({ shares, round, home, grouped }) {
+/** @param {{ shares: Drawn | null, round: HOME.State['round'], home: Home }} props */
+function Runs({ shares, round, home }) {
   const [rows, set] = useState(/** @type {RunRow[]} */ ([]));
   const [said, say] = useState('');
   const [busy, wait] = useState(false);
@@ -256,11 +259,7 @@ function Runs({ shares, round, home, grouped }) {
       .finally(() => wait(false));
   };
   if (shares === null && rows.length === 0) return null;
-  return html`<section id="running"><h2>Already running here</h2>${
-    grouped &&
-    shares !== null &&
-    html`<p class="hint">Scans local ports on this computer for web apps or services you already have running, so you can share them with a group.</p>`
-  }<div id="runs">
+  return html`<section id="running"><h2>Already running here</h2>${shares && SCANS}<div id="runs">
     <p role="status">${said}</p>
     ${rows.map(
       (row) => html`<div key=${row.name}>
@@ -303,7 +302,7 @@ function Running({ s, home }) {
     </p>
     <ul>${found}</ul>
   `;
-  return html`<${Runs} shares=${groups.length > 0 ? look : null} round=${s.round} home=${home} grouped=${s.grouped} />`;
+  return html`<${Runs} shares=${groups.length > 0 ? look : null} round=${s.round} home=${home} />`;
 }
 
 /** @type {{ running: (props: HOME.PlaceProps) => Drawn }} */

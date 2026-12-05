@@ -1137,6 +1137,9 @@ test('Keep sharing it follows the token, and a read that failed is said apart', 
 // as that, never counted, and a group not yet told says nothing. Planted,
 // watched failing: grouped.js `Live` not asking `told.fresh`, the lends'
 // failed read then counted as "On now: 1 of 2."
+// A card's words under its name, its label (`Group`, #25) apart.
+const cards = (page) => page.text('.group-list small').filter((words) => words !== 'Group');
+
 test('a group’s card on the overview says who is on and what is shared, or that it cannot be read', async () => {
   const people = [row('ada', ADA, 'started'), row('bo', BO)];
   const answers = ada({ people, lent: [lend('shelf'), lend('films')] });
@@ -1147,13 +1150,11 @@ test('a group’s card on the overview says who is on and what is shared, or tha
   });
   answers['GET /v1/lends?namespace=house'] = { ...read, changed };
   const page = await home(answers, '/');
-  assert.deepEqual(page.text('.group-list small'), [
-    'On now: 1 of 2. Shared apps: 2. New versions to review: 1.',
-  ]);
+  assert.deepEqual(cards(page), ['On now: 1 of 2. Shared apps: 2. New versions to review: 1.']);
   // The next round's read of the lends fails: the group keeps the answer before.
   answers['GET /v1/lends?namespace=house'] = { status: 503, body: { error: 'off' } };
   await page.shown();
-  assert.deepEqual(page.text('.group-list small'), ['This computer cannot read who is on now.']);
+  assert.deepEqual(cards(page), ['This computer cannot read who is on now.']);
 });
 
 // The overview says who the person is once, above its cards, when they are
@@ -1169,7 +1170,7 @@ test('who you are is said once above the cards, and on a card only where it diff
       '/',
     );
     const once = page.text('.grouped-nav p').filter((words) => words.startsWith('You are'));
-    return [once, page.text('.group-list small').filter((words) => !words.startsWith('On now'))];
+    return [once, cards(page).filter((words) => !words.startsWith('On now'))];
   };
   assert.deepEqual(await said({}), [['You are ada here.'], []]);
   assert.deepEqual(await said({ person: 'addie' }), [

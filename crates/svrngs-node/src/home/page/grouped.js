@@ -48,43 +48,28 @@ function Live({ told }) {
   return html`<small>On now: ${on} of ${all}. Shared apps: ${once(lends.lent).length}.${changed > 0 && ` New versions to review: ${changed}.`}</small>`;
 }
 
-// Plain-English tooltips for connection jargon (issue #25): wraps matched
-// phrases in focusable spans without altering the text content read by tests.
-const TIP_RE =
-  /the place [^.]+? usually meets|anywhere(?: else)? [^.]+? usually meets?|[Ww]here your group usually meets|[Tt]he public way|so nothing changed|the way they usually do|its backup|[Dd]irect connections/g;
-
+// Each way this computer can reach its groups, as the page names it, with
+// a line of plain words a person can hover or focus to read (#25); MEETS is
+// a group's own place, "where it usually meets".
+/** @type {Record<string, string>} */
+const TIPS = {
+  'the public way': 'A meeting point any svrngs can use, so your computers find each other.',
+  'so nothing changed': 'The way this computer was reaching your groups still works, so it stays.',
+  'the way they usually do': 'Over the internet, as when you are away from this WiFi.',
+  'direct connections': 'Phones on this WiFi reach this computer straight, not over the internet.',
+  'its backup': 'A last meeting point, used only while the others do not answer.',
+};
+const MEETS = 'A meeting point your group chose for itself, apart from the public way.';
+const PLACE = '(?:the place|anywhere|where) [^.]+? usually meets?';
+const TIP_RE = new RegExp(`(${[...Object.keys(TIPS), PLACE].join('|')})`, 'i');
 /** @param {string} phrase */
-function tipFor(phrase) {
-  const low = phrase.toLowerCase();
-  if (low === 'the public way')
-    return 'The shared connection server svrngs uses to reach your groups across networks.';
-  if (low === 'so nothing changed')
-    return 'Your current connection path is already working, so svrngs stayed on it.';
-  if (low === 'the way they usually do')
-    return 'Over your group’s normal internet connection instead of a direct local WiFi link.';
-  if (low === 'direct connections')
-    return 'Let phones on the same local WiFi connect straight to this computer instead of going over the internet.';
-  if (low === 'its backup')
-    return 'An automatic fallback server used when neither the public server nor your group’s own server answers.';
-  return 'The private meeting server configured for your group.';
-}
+const tip = (phrase) => html`<abbr title=${TIPS[phrase.toLowerCase()] ?? MEETS}>${phrase}</abbr>`;
 
-/** @param {string} text @returns {Drawn} */
-export function withTips(text) {
-  /** @type {Drawn[]} */
-  const out = [];
-  let at = 0;
-  for (const match of text.matchAll(TIP_RE)) {
-    const start = match.index ?? 0;
-    if (start > at) out.push(text.slice(at, start));
-    const phrase = match[0];
-    out.push(html`<span class="tip" tabindex="0" data-tip=${tipFor(phrase)}>${phrase}</span>`);
-    at = start + phrase.length;
-  }
-  if (at === 0) return text;
-  if (at < text.length) out.push(text.slice(at));
-  return out;
-}
+// `text` as it reads, each phrase it names the browser's own tooltip, an
+// `abbr` whose title is its line: a dotted underline, its line on hover,
+// no look of the page's own (DESIGN §1, "Nothing imitates anything else").
+/** @param {string} text @returns {Drawn[]} */
+export const withTips = (text) => text.split(TIP_RE).map((part, i) => (i % 2 ? tip(part) : part));
 
 // The overview's cards. Who the person is in a group is said once above
 // the cards when it is the same in every one, as it mostly is, and on a
@@ -99,7 +84,7 @@ function GroupLinks({ s: state }) {
     const here = group.person
       ? `You are ${group.person} here.`
       : 'This computer cannot say who you are here.';
-    return html`<li><span class="kind">Group</span><a href=${address('groups', group.id)} aria-current=${group.id === state.q.group ? 'page' : undefined}>${group.name ?? 'A group whose name cannot be read'}${made}</a>${!same && html`<small>${here}</small>`}<${Live} told=${state.reads[group.id]?.told} /></li>`;
+    return html`<li><small class="kind">Group</small><a href=${address('groups', group.id)} aria-current=${group.id === state.q.group ? 'page' : undefined}>${group.name ?? 'A group whose name cannot be read'}${made}</a>${!same && html`<small>${here}</small>`}<${Live} told=${state.reads[group.id]?.told} /></li>`;
   });
   return html`${same && html`<p>You are ${who} here.</p>`}<ul class="group-list">${cards}</ul>`;
 }
@@ -130,7 +115,7 @@ function Context({ s: state }) {
   if (!Object.hasOwn(VIEWS, view))
     return html`<p class="bad">This page is not available. Choose a destination above.</p>`;
   if (view === 'computer')
-    return html`<h1>This computer</h1><p>Permissions, apps you share, and network settings for this computer across your groups.</p>`;
+    return html`<h1>This computer</h1><p>What you share, what can act as you, and how this computer connects, across your groups.</p>`;
   if (view === 'left' && !groups.some((group) => group.left))
     return html`<p>You have no groups you left on this computer.</p>`;
   return null;

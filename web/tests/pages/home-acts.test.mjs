@@ -132,7 +132,10 @@ test('a lend’s limit is changed in place: four, everyone, then stopped, each r
   assert.ok(first().startsWith(`${to}, 0 using it now.`), first());
   await page.press('#lent li button', 'Stop lending');
   assert.deepEqual(page.text('#lent li'), []);
-  assert.deepEqual(page.text('#lent p'), ['You lend nothing yet.']);
+  assert.deepEqual(page.text('#lent p'), [
+    'You lend nothing yet.',
+    'To lend an app, start it on this computer, then find it above, under Already running here.',
+  ]);
   assert.deepEqual(posted, [
     { lend: 'shelf', to: { limit: 4 } },
     { lend: 'shelf', to: { limit: null } },
