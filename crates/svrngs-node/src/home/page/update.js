@@ -82,9 +82,8 @@ export const UPDATE = {
         return go(state, { update: 'updated' }, {}, { run: 'wait', failed: 'stuck', was });
       }
       case 'current':
-        return go(state, { update: 'current' }, {}, { run: 'reload', failed: 'stuck' });
       case 'back':
-        if (state.at.update === 'current') return go(state, {});
+        if (message.type === 'back' && state.at.update === 'current') return go(state, {});
         return go(state, { update: 'current' }, {}, { run: 'reload', failed: 'stuck' });
       case 'later':
         return go(state, { update: 'dismissed' });

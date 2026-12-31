@@ -121,31 +121,29 @@ function Stop({ g: group, v: visit, name, home }) {
 /** @param {PlaceProps} props */
 function Visits({ g: group, s: state, home }) {
   if (!state.people) return null;
-  const rows = state.people.people;
   const name = group.name ?? 'this group';
-  const visiting = group.visiting;
-  const unknown = !visiting && html`<p>This computer cannot say who is visiting ${name} now.</p>`;
-  const mine = (visiting ?? []).filter((visit) => visit.yours);
-  const stops = mine.map(
-    (visit) => html`<${Stop} key=${visit.id} g=${group} v=${visit} name=${name} home=${home} />`,
-  );
-  const hosted =
-    mine.length > 0 &&
-    html`
-      <h3>Who you have over</h3>
-      <ul class="yours">${stops}</ul>
-    `;
+  const visiting = group.visiting ?? [];
+  const mine = visiting.filter((visit) => visit.yours);
   // Their own guests are said above, with Stop, so not again here.
-  const others = (visiting ?? []).filter((visit) => !visit.yours);
-  const now =
-    others.length > 0 &&
-    html`
-      <h3>Visiting now</h3>
-      <${Visiting} vs=${others} rows=${rows} />
-    `;
-  const each = group.slots;
-  const slots = each != null && html`<${Slots} g=${group} n=${each} home=${home} />`;
-  return html`${slots}${unknown}${hosted}${now}`;
+  const others = visiting.filter((visit) => !visit.yours);
+  return html`
+    ${group.slots != null && html`<${Slots} g=${group} n=${group.slots} home=${home} />`}
+    ${!group.visiting && html`<p>This computer cannot say who is visiting ${name} now.</p>`}
+    ${
+      mine.length > 0 &&
+      html`
+        <h3>Who you have over</h3>
+        <ul class="yours">${mine.map((visit) => html`<${Stop} key=${visit.id} g=${group} v=${visit} name=${name} home=${home} />`)}</ul>
+      `
+    }
+    ${
+      others.length > 0 &&
+      html`
+        <h3>Visiting now</h3>
+        <${Visiting} vs=${others} rows=${state.people.people} />
+      `
+    }
+  `;
 }
 
 /** @type {{ visits: (props: PlaceProps) => Drawn }} */
