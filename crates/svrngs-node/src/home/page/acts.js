@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// "Security" on This computer (acting.js `Acting`), once the person is in a
+// "Security" on Settings (acting.js `Acting`), once the person is in a
 // group, what's going below it (going.js), and HOME's part of it: the section read (`take`), and the page's
 // foot held until it has (`holds`); and "On your network" (`Network`).
 import { html, useEffect, useRef } from '../ui/view.js?v=__VERSION__';

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// "Security" on This computer (acts-read.js ACTS), drawn by ui/acts.js
+// "Security" on Settings (acts-read.js ACTS), drawn by ui/acts.js
 // `Acts`: what opens friends' things as you, each with Remove access, and
 // what apps use of each asking lend (ui/uses.js); who decides for you,
 // your devices, by this computer's key; and, group by group, its apps' new

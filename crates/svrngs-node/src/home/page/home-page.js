@@ -8,15 +8,16 @@ import { html, useEffect, useStore } from '../ui/view.js?v=__VERSION__';
 import { day } from '../question.js?v=__VERSION__';
 import { Group } from './group.js?v=__VERSION__';
 import { Folder } from './group-folder.js?v=__VERSION__';
-import { ArrivalLinks, Choices, Later, Notice, exposes } from './grouped.js?v=__VERSION__';
+import { ArrivalLinks, Choices, Later, drawnAs, exposes } from './grouped.js?v=__VERSION__';
 import { CHECKED } from './home-reading.js?v=__VERSION__';
 /** @import { Store } from '../ui/machine.js?v=__VERSION__' */
 /** @import { Group as Held } from './group.js?v=__VERSION__' */
 /** @import { Checked, Flows, Message, Places, Said, State } from './home-reading.js?v=__VERSION__' */
 
-// The page's places after the groups, in the order they are drawn: This
-// computer's lends and links, then Settings' network and security.
-const PLACES = ['left', 'open', 'join', 'make', 'lent', 'borrowed', 'network', 'acts'];
+// The page's places after the groups, in the order they are drawn: joining
+// and making, borrowed links, then Settings' network and security. `lent`
+// comes before the groups, as Home leads with what needs the person.
+const PLACES = ['join', 'make', 'open', 'left', 'borrowed', 'network', 'acts'];
 // The places drawn only once the person is in a group: in none, the page
 // offers joining, then making, alone. `lent` is not a member place: the
 // programs svrngs runs, Stop and Start, are there before a group
@@ -134,15 +135,15 @@ export function Home({ store, flows, places }) {
   const common = { joined: query.joined, me: state.key, places, home, groups, reads: state.reads };
   const sections = groups
     .filter((group) => !group.left)
-    .map((group) => {
-      const hidden = query.group !== group.id;
-      const notice = !hidden && html`<${Notice} s=${state} g=${group} />`;
-      return html`<${Group} key=${group.id} g=${group} s=${state.reads[group.id]} hidden=${hidden} notice=${notice} ...${common} />`;
-    });
-  const after = PLACES.map((place) => {
+    .map(
+      (group) =>
+        html`<${Group} key=${group.id} g=${group} s=${state.reads[group.id]} tab=${drawnAs(state, group.id)} ...${common} />`,
+    );
+  /** @param {string} place */
+  const shown = (place) => {
     const drawn = (groups.length > 0 || !MEMBERS.includes(place)) && Place(place);
     return html`<div data-home-place=${place} hidden=${!exposes(state, place)}>${drawn}</div>`;
-  });
+  };
   const foot = () =>
     exposes(state, 'connection') && !Object.values(flows).some((flow) => flow.holds?.(state));
   return html`
@@ -151,8 +152,9 @@ export function Home({ store, flows, places }) {
     ${share !== '' && html`<p>${share}</p>`}
     ${state.at.groups === 'rereading' && html`<p class="said">Reading your groups…</p>`}
     <${Choices} s=${state} />
+    ${shown('lent')}
     ${sections}
-    ${after}
+    ${PLACES.map(shown)}
     <${Later} s=${state} />
     ${foot() && html`<p class="address">Your home page, the same address each time svrngs starts: ${state.origin}/</p>`}
   `;

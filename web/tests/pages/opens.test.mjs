@@ -518,7 +518,7 @@ const sections = (page) => page.all('#home section').filter((s) => s.id.startsWi
 // leaves so; and while the groups are read, or cannot be, or the group is
 // gone, or its folder unknown or none, it says so and never shows the
 // other house.
-test('a native arrival welcomes to its group alone, with its folder, until All your groups', async () => {
+test('a native arrival welcomes to its group alone, with its folder, until Home', async () => {
   const [answers, folders] = arrived();
   const page = await open(`${AT}/#group-h1`, answers);
   assert.deepEqual(
@@ -539,7 +539,7 @@ test('a native arrival welcomes to its group alone, with its folder, until All y
   );
   // Two ways on, named for where they go: the group's own page, then all.
   // Planted, watched failing: grouped.js `ArrivalLinks` saying "Continue".
-  assert.deepEqual(page.text('#group-h1 a'), ['Continue to house', 'All your groups']);
+  assert.deepEqual(page.text('#group-h1 a'), ['Continue to house', 'Home']);
   // A first hello any computer can make: Finder makes no empty file, and
   // TextEdit saves rich text (svrn-docs rings/demo/runs/onboarding/2026-11-04-scene/FEDORA.md:32).
   const hello = page.text('#group-h1 p').find((p) => p.includes('say hello')) ?? '';
@@ -553,7 +553,7 @@ test('a native arrival welcomes to its group alone, with its folder, until All y
 
   const again = await open(`${AT}/#group-h1`, answers);
   assert.equal(sections(again).length, 1, 'opened again, it welcomes again');
-  await again.press('#home a', 'All your groups');
+  await again.press('#home a', 'Home');
   const [[how, to]] = again.went;
   assert.deepEqual([how, to], ['link', '/']);
   const all = await open(new URL(to, AT).href, answers);

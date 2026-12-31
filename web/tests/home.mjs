@@ -91,16 +91,16 @@ try {
     (await page.waitForFunction(rest, [s, w], { timeout: HANG_GUARD_MS })).jsonValue();
   // The page drawn as it loads, on whichever view `ask` opens (grouped.js
   // `address`): each view draws every place and shows its own (`exposes`).
-  // On This computer its address is drawn last, once no feature holds it
+  // On Settings its address is drawn last, once no feature holds it
   // (home-page.js `Foot`), what it lends listed. On every view, what it
   // shows says no "…", from index.html's "Reading your groups…" on, and
   // each machine is at rest by its trace (`rest`): its groups and each
   // group's index read (v1-keeper-office (b): the removals;
   // REVIEW-audit-v1ui-auto-1: a group's section is drawn before its index,
   // which a loaded host read empty). Layout A drew one page whose address
-  // came last; the address now appears on This computer and Settings.
+  // came last; the address now appears on Settings.
   const drawn = async () => {
-    if (['computer', 'settings'].includes(new URL(page.url()).searchParams.get('view')))
+    if (new URL(page.url()).searchParams.get('view') === 'settings')
       await page.locator('#home p.address').waitFor({ timeout: HANG_GUARD_MS });
     await atRest('#home > :not([hidden])');
   };

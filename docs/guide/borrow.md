@@ -17,7 +17,7 @@ Below, Elm Street Library lends its `model` to Film Club and to Waller Block.
 ## Lend to a group (the library)
 
 1. Lend the program first, as [Lend something you run](lend.md) says.
-2. On This computer, under **What you lend**, press **Configure** on its line. Under **Lend by link** it says: *"Anyone with the link can use model, with the same limits."* Its **?** says more: *"Like a library: say a book club you’re not in wants model. Type Book club below, send them the link, and they use it as you lend it, never your files, your other programs, or who else borrows it. Stop it here any time."*
+2. On your home page, under **This computer**, press **Configure** on its line. Under **Lend by link** it says: *"Anyone with the link can use model, with the same limits."* Its **?** says more: *"Like a library: say a book club you’re not in wants model. Type Book club below, send them the link, and they use it as you lend it, never your files, your other programs, or who else borrows it. Stop it here any time."*
 3. Type **The group’s name:** `Film Club`, and **Your name or your library’s, as they will see it:** `Elm Street Library`. Press **Lend to a group**.
 4. Press **Copy the link** and send it to someone in Film Club, who posts it where the group talks.
 
@@ -32,7 +32,7 @@ Each group then has its own line on model's page, under **Groups with a link to 
 ## Borrow (each member of the group)
 
 1. Copy the link from where your group talks.
-2. On your home page, choose **Join a group**, and paste it into **The link someone sent you:**. The page says *"model, lent to “Film Club” by “Elm Street Library”."* The names are what the link says.
+2. On your home page, choose **Join or make a group**, and paste it into **The link someone sent you:**. The page says *"model, lent to “Film Club” by “Elm Street Library”."* The names are what the link says.
 3. Under **Lent to your group**, press **Open model**. It opens in a tab of its own.
 
 On a phone, open your group's page, paste the link into **A link a library sent your group:** and press **Add**. The page says the same line, and **Open model** opens it.

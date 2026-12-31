@@ -63,7 +63,8 @@ const house = (more) =>
     'GET /publication?group=house': { published: false },
     ...more,
   });
-const page = (answers) => open(`${AT}/`, answers);
+const page = (answers, path = '/') => open(`${AT}${path}`, answers);
+const MINE = '/?view=computer';
 const text = (at) => at.text().join('\n');
 
 // A read refused for a lapsed session is said as how to open the page
@@ -197,8 +198,8 @@ test('a look that finds nothing says to start a program and look again', async (
 // failing: what-you-lend.js dropping `${state.why}`; its heading renamed.
 test('What you lend is headed so, and a list that cannot be read says why', async () => {
   const why = 'lends.json could not be read';
-  const at = await page(house({ 'GET /lent': { status: 500, body: { error: why } } }));
-  assert.deepEqual(at.text('#lent h2'), ['What you lend']);
+  const at = await page(house({ 'GET /lent': { status: 500, body: { error: why } } }), MINE);
+  assert.deepEqual(at.text('#home > h1'), ['This computer']);
   assert.ok(
     at.text('#lent p').includes(`This computer cannot read what you lend: ${why}`),
     at.text('#lent').join('\n'),
@@ -225,6 +226,7 @@ test('Lend on a kept program’s line lends that program, not a look at the mach
       },
       'POST /running': (body) => (posted.push(body), { name: 'models', port: 8114 }),
     }),
+    MINE,
   );
   await at.press('#lent > ul button', 'Lend');
   const asked = at.asked.map(([method, path]) => `${method} ${path}`);
@@ -252,6 +254,7 @@ test('Lend on a kept program with nothing on its port says to start it', async (
       },
       'GET /running?port=8115': { running: [], named: [] },
     }),
+    MINE,
   );
   await at.press('#lent > ul button', 'Lend');
   assert.deepEqual(at.text('#running p[role=status]'), [

@@ -33,7 +33,7 @@ or lender**. Try both together, like `Kim movies`. When several people
 share apps, **Browse by lender** shows examples from each. Choose one
 person, then **All apps** to return to the full list.
 
-To put an app in the group's files, press **Add an app**. Everyone in the
+To put an app in the group's files, open the group and press **Add an app**. Everyone in the
 group can open it. Pick an example, or add your own folder with an
 `index.html` under `apps`. On your home page you can also tick an app one of
 your other groups has: this group gets a copy of the version you use there,
@@ -61,8 +61,8 @@ more to Elm**.
 
 A brought app lives in your group's folder on every computer in the group,
 so it opens while any of them is on. A program you lend from your own
-computer opens only while yours is on: that's under **What you lend**, on
-**This computer** ([Lend](lend.md)).
+computer opens only while yours is on: that's under **This computer**
+([Lend](lend.md)).
 
 Your own app goes in the same place, `apps/` in the group's folder, and
 shows up the same way ([Build an app](build.md)). Its name and description

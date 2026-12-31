@@ -34,6 +34,6 @@ export const take = (state) => go(state, {}, { lentRead: true });
 /** @param {HOME.State} state */
 export const holds = (state) => /** @type {Groups} */ (state.groups).length > 0 && !state.lentRead;
 
-// Drawn whenever This computer is (home-page.js `MEMBERS`).
+// Drawn whenever Settings is (home-page.js `MEMBERS`).
 /** @type {{ lent: (props: HOME.PlaceProps) => Drawn }} */
 export const view = { lent: Lending };

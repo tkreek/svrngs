@@ -608,6 +608,10 @@ for (const id of ['1', '2', '3']) {
   await openAll(`2-group${i}-open`);
   await measure(`2-group${i}-open`);
 }
+for (const tab of ['people', 'invite', 'manage']) {
+  await page.goto(`${base}?group=${'1'.repeat(64)}&tab=${tab}`);
+  await measure(`2-group1-${tab}`);
+}
 await page.goto(`${base}?view=computer`);
 await measure('3-computer-closed');
 await openAll('3-computer-open');

@@ -33,7 +33,7 @@ audience for it.
 **You decide what may act as you.** Each of your devices signs its own
 actions. An app can't use a friend's service as you unless you allow it
 and the friend's service allows it too, and a yes to reading doesn't
-cover sending. **This computer** on your home page lists your devices and
+cover sending. **Settings** on your home page lists your devices and
 the apps you've allowed, under **Security**, and anything you've opened
 with **Connect** or on your WiFi, under **On your network**. Opening something for a TV doesn't make the TV one of your
 devices.

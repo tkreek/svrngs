@@ -962,7 +962,7 @@ test('a group joined by the running svrngs is on the page when it is shown again
   const answers = ada({ groups: [group(), trip] });
   answers['GET /v1/groups'] = () => ({ groups: held.groups, key: ADA });
   const at = await home(answers);
-  const heads = () => at.text('#home section[data-colour] > h1');
+  const heads = () => at.text('#home section[data-colour] > h2');
   assert.ok(
     heads().some((h) => h.includes('house')),
     heads().join('\n'),
@@ -994,7 +994,7 @@ test('a group joined from the line is on the page when its window is in front ag
   const answers = ada({ groups: [group(), trip] });
   answers['GET /v1/groups'] = () => ({ groups: held.groups, key: ADA });
   const at = await home(answers);
-  const heads = () => at.text('#home section[data-colour] > h1');
+  const heads = () => at.text('#home section[data-colour] > h2');
   assert.ok(!heads().some((h) => h.includes('Trip')), heads().join('\n'));
   held.groups = [group(), trip];
   await at.focused();

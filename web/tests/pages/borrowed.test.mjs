@@ -54,7 +54,6 @@ test('a borrow link pasted is kept, nothing asked, and opens from the page after
     }),
   );
   assert.equal(borrowed(page), undefined, 'nothing drawn while no link is kept');
-  await page.press('a', 'Join a group');
   await page.type('input[name=link]', ` ${LINK} `);
   const asked = page.asked.filter(([, path]) => path.startsWith('/join'));
   assert.deepEqual(
@@ -76,7 +75,6 @@ test('a borrow link pasted is kept, nothing asked, and opens from the page after
     join,
   );
   assert.equal(page.all('input[name=link]')[0].value, '', 'the box is empty again');
-  await page.press('a', 'This computer');
   assert.equal(words(borrowed(page).querySelector('#borrowed')), `${SAYS} Open model Remove`);
   await page.press('#borrowed a', 'Open model');
   assert.deepEqual(page.went.at(-1), ['link', `/to?lend=${LABEL}`, '_blank']);

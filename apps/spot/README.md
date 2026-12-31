@@ -84,7 +84,7 @@ refreshing the same file at the same time.
 
 ### Lend it
 
-1. On your home page: **This computer → Lend apps → localhost:8090**, name it,
+1. On your home page: **Share from this computer → Find apps here → localhost:8090**, name it,
    program `spot`, tick the group. The share review reads `/svrngs.json` and
    offers **Each person may use, in tokens**; set it to 20% of `--budget`
    (for 2,000,000 that is `400000`). Press **Lend it**, then under **What you

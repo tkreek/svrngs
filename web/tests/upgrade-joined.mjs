@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { svrngs } from '../../apps/client/svrngs.mjs';
-import { arrived, findLocalApp, launch, leftAt } from './page.mjs';
+import { arrived, findLocalApp, launch, leftAt, toInvite } from './page.mjs';
 import { HANG_GUARD_MS } from './timing.mjs';
 
 const [world, ours, order = 'line', engine = 'chromium'] = process.argv.slice(2);
@@ -179,9 +179,10 @@ try {
   // The previous release's words or this one's, as either draws this first
   // run (#25: a Group badge on each card, the names said to be for good, the
   // look's button renamed).
-  const pizza = (page) => page.getByRole('link', { name: /^(?:group )?Pizza night(?: \(|$)/i });
+  const pizza = (page) =>
+    page.locator('.group-list').getByRole('link', { name: /^Pizza night(?: \(|$)/i });
   const menu = (page) => page.getByRole('link', { name: /Sam.s menu/i });
-  await host.getByRole('link', { name: 'Make a group', exact: true }).click();
+  // In no group yet, Home itself holds making and joining (grouped.js `newcomer`).
   const make = host.locator('#make');
   await make
     .getByLabel(/^(A name for the group|Group name \(can’t be changed later\)):/)
@@ -196,8 +197,9 @@ try {
   await row.getByRole('button', { name: /^(?:Lend it to|Review →) Pizza night$/ }).click();
   await row.getByRole('button', { name: 'Yes, lend it' }).click();
   await host.getByText('Lent to Pizza night.', { exact: true }).waitFor();
-  await host.getByRole('link', { name: 'All your groups', exact: true }).click();
+  await host.getByRole('link', { name: /^(Home|All your groups)$/ }).click();
   await pizza(host).click();
+  await toInvite(host);
   await host.getByRole('button', { name: 'Invite people' }).click();
   const invitation = await copiedBy(
     host,
@@ -223,7 +225,6 @@ try {
     // Bo joins on the last release, from the home page left open, then
     // its svrngs restarts on this build, as an update does; or, on this
     // build, takes `svrngs update`.
-    await before.getByRole('link', { name: 'Join a group', exact: true }).click();
     const joining = before.locator('#join');
     await joining.getByLabel('The link someone sent you:').fill(invitation);
     await joining.getByLabel(/^Your name in it(?: \(can’t be changed later\))?:/).fill('Bo');

@@ -50,21 +50,24 @@ in `%USERPROFILE%\.svrngs`.
 
 ## Make a group
 
-On your home page, choose **Make a group**. Type a name in *Group name
+On your home page, find **Make a group**; once you're in a group it's under
+**Join or make a group**. Type a name in *Group name
 (can’t be changed later)* (`Lab`) and your own in *Your name in it (can’t
 be changed later)* (`Sam`), then press
-**Make a group**. When the page says *"You made Lab"*, open **All your groups**
-and choose **Lab**.
+**Make a group**. When the page says *"You made Lab"*, your
+home page lists Lab.
 
-Open **Lab**. Under **Shared apps**, press an app's name to open it.
-Press someone's name under **People** to see what they share.
+**Home** shows the apps of every group you're in: press one's name to open
+it. Choose **Lab** in the menu for the group's own page: its **Apps**, its
+**People** (press a name to see what they share), its **Files**, and
+**Manage**, where you leave it.
 **Share from this computer** lends a running program. **Add an app**
 puts an [app](apps.md) in the group's files. To find those files on
-disk, open **Shared files** and **Folder location**.
+disk, open **Files** and **Folder location**.
 
 ## Invite people
 
-Press **Invite people**. The page shows a link with **Copy the link**, a
+Open the group, press **Invite**, then **Invite people**. The page shows a link with **Copy the link**, a
 short address with **Copy the address**, and a QR code. Paste the link in
 your chat, read the address out, or have people point their phone's camera
 at the code.
@@ -99,7 +102,7 @@ your disk.
 
 ### Already have svrngs? Join from your home page
 
-On your home page, choose **Join a group**, then paste what was shared in
+On your home page, choose **Join or make a group**, then paste what was shared in
 *The link someone sent you*: the full invitation, the short address, or
 the browser address the short one opened. Type your name in *Your name in
 it*, then press **Join Lab as Bo**. A link to add your own computer

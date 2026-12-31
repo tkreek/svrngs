@@ -22,7 +22,7 @@ const FILM: &str = "Film Club";
 /// How Lin's links name her, as she types it.
 const LIBRARY: &str = "Lin's house";
 const PROMPT: &str = "Describe an evening in a shared house, room by room.";
-/// Selectors for Lin's model's line on This computer, found by its link, with I'm using it on it (lent-row.js
+/// Selectors for Lin's model's line under This computer, found by its link, with I'm using it on it (lent-row.js
 /// `Lent`), and its page (`LendPage`).
 const ROW: &str = "#lent li:has(> a[href$=\"lend=model\"])";
 const PAGE: &str = "#lent.lend";
@@ -810,15 +810,13 @@ async fn expires(c: &mut Cast) {
 /// B9. With a limit of 2, I'm using it keeps Lin one place, cutting nobody; who is refused past it is the door's own
 /// test, not this scene's.
 async fn one_place(c: &mut Cast) {
-    // More settings' own field: Film Club's link has one of its own above it.
-    let more = format!("{PAGE} details:has(> summary:text-is(\"More settings\"))");
-    let number = format!("{more} input[type=number]");
+    // Limits' own field: Film Club's link has one of its own below it.
+    let number = format!("{PAGE} .parts > div:has(> h3:text-is(\"Limits\")) input[type=number]");
     steps(
         &mut c.browsers,
         "lin",
         json!([
             { "goto": settings(&c.lin) },
-            { "unfold": more },
             { "fill": number, "value": "2" },
             { "click": "Let in this many", "at": PAGE },
         ]),
@@ -922,7 +920,6 @@ async fn asks_first(c: &mut Cast) {
         "lin",
         json!([
             { "goto": settings(&c.lin) },
-            { "unfold": format!("{PAGE} details:has(> summary:text-is(\"More settings\"))") },
             { "click": "Let everyone in", "at": PAGE, "until": exact(ask) },
             { "shown": format!("{PAGE} button:text-is(\"Pause sharing\")") },
             { "shown": format!("{PAGE} button:text-is(\"Cancel\")") },

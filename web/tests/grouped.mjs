@@ -204,15 +204,15 @@ try {
   await page.goto(args.open);
   // A hang guard (timing.mjs): load only makes the page later.
   await page.getByRole('navigation', { name: 'Your groups' }).waitFor({ timeout: HANG_GUARD_MS });
-  assert.equal(await page.getByRole('link', { name: 'All your groups', exact: true }).count(), 1);
-  const origin = new URL(page.url()).origin;
+  assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).count(), 1);
+  let origin = new URL(page.url()).origin;
   const nav = page.locator('.grouped-nav');
   // Each place's drawn sign: A's foot, B's navigation.
   const visit = async (path) => {
     await page.goto(`${origin}/${path}`);
     await nav.waitFor();
   };
-  const links = () => nav.locator('a').allTextContents();
+  const links = () => nav.locator('p a').allTextContents();
   // The page's foot, and #intro, where B shows them and nowhere else.
   const shows = async (name, { intro = false, foot = false }) => {
     // Drawn last, once no feature's file holds it while it reads (home-page.js `Foot`).
@@ -227,11 +227,11 @@ try {
     assert.equal(await page.locator('#home p.address').count(), foot ? 1 : 0, `${name}: address`);
     assert.equal(
       await page.locator('#again').isVisible(),
-      name === 'computer',
+      name === 'settings',
       `${name}: how it opens again`,
     );
   };
-  const ROOTS = ['All your groups', 'Share', 'This computer', 'Settings'];
+  const ROOTS = ['Home', 'Join or make a group', 'This computer', 'Settings'];
   const inventory = async (selector) => {
     await page.locator(selector).evaluateAll((roots) => {
       for (const root of roots) {
@@ -267,14 +267,17 @@ try {
         .sort(),
     );
   };
-  assert.equal(await page.locator('#home > section[id^="group-"]:visible').count(), 0);
+  // Home draws each group by its apps alone: no tab of it, no control of its page.
+  assert.equal(await page.locator('#home > section[id^="group-"]:visible').count(), 3);
+  await page.locator(`#group-${ids[0]} .index > ul > li`).first().waitFor();
+  assert.equal(
+    await page.locator('.tabs, .members:visible, .files:visible, .managing:visible').count(),
+    0,
+  );
+  await page.locator('#needs li').nth(2).waitFor();
   await page.locator('.group-list a').nth(2).waitFor();
   assert.equal(await page.locator('.group-list a').count(), 3);
-  assert.deepEqual(
-    (await links()).filter((name) => !/^(House|Welcome room) /.test(name)),
-    [...ROOTS, 'Join a group', 'Make a group', 'Open a link', 'Groups you left'],
-    'the overview offers these and no way back to A',
-  );
+  assert.deepEqual(await links(), ROOTS, 'every page offers these');
   assert.equal(await page.locator('#home details:visible').count(), 0, 'nothing to unfold');
   assert.equal(await page.getByText('Choose a group', { exact: false }).count(), 0);
   await shows('overview', { intro: true });
@@ -299,18 +302,31 @@ try {
       box.x + box.width <= (await address.boundingBox()).x,
       `Address overlaps a name at ${width}`,
     );
+    // Each tab in reach and large enough to press; the menu beside the page, or over it, never on it.
+    const tabs = await page
+      .locator('.tabs:visible a')
+      .evaluateAll((all) => all.map((a) => a.getBoundingClientRect().toJSON()));
+    assert.equal(tabs.length, 5);
+    assert.ok(
+      tabs.every((tab) => tab.height >= 24 && tab.left >= 0 && tab.right <= width),
+      `tabs at ${width}`,
+    );
+    const [menu, main] = [await nav.boundingBox(), await shared.boundingBox()];
+    assert.ok(
+      menu.x + menu.width <= main.x || menu.y + menu.height <= main.y,
+      `the menu covers the page at ${width}`,
+    );
     // Names remain available to assistive technology even when a dot carries the visual status.
+    await page.locator('.tabs:visible').getByRole('link', { name: 'People', exact: true }).click();
     const person = page
       .locator(`#group-${ids[1]} .door`)
       .getByRole('button', { name: 'Sam, on now' });
+    await person.waitFor();
     const target = await person.boundingBox();
     assert.ok(target.width >= 24 && target.height >= 24, `small person button at ${width}`);
     assert.equal(await person.locator('..').locator('span[title="on now"]').isVisible(), true);
-    const skip = shared.getByRole('link', { name: 'People' });
-    if (width < 960) {
-      await skip.click();
-      assert.equal(await page.evaluate(() => document.activeElement.id), `people-${ids[1]}`);
-    } else assert.equal(await skip.count(), 0);
+    await page.goBack();
+    await address.waitFor();
   }
   // Repeated names stress the layout without granting any one of them another's destination.
   for (const count of [0, 1, 3, 8, 9, 40, 120]) {
@@ -345,14 +361,19 @@ try {
       assert.equal(await app.getAttribute('href'), original);
       await find.fill('no matches here');
       await shared.getByText('No matches', { exact: true }).waitFor();
+      await page
+        .locator('.tabs:visible')
+        .getByRole('link', { name: 'People', exact: true })
+        .click();
       await page.getByRole('button', { name: 'Sam, on now' }).click();
       await page.getByRole('link', { name: 'library-119', exact: true }).click();
+      await app.waitFor();
+      await page.waitForFunction(() => document.querySelector('.index :target'));
       assert.equal(await find.inputValue(), '');
       assert.equal(await app.isVisible(), true);
       assert.equal(await app.evaluate((a) => a.matches(':target')), true);
-      await page.keyboard.press('Escape');
     }
-    for (const width of [320, 390, 959, 960, 1280]) {
+    for (const width of [320, 390, 895, 896, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       const fits = await links.evaluateAll((all) =>
         all.every((a) => {
@@ -461,14 +482,16 @@ try {
     assert.equal(await page.locator('#home > section[id^="group-"]:visible').count(), 1);
     assert.equal(await group.isVisible(), true);
     await group.locator('.index').waitFor();
-    await group
-      .getByRole('button', { name: /^Open shared files in (Finder|your file manager)$/ })
-      .waitFor();
     assert.deepEqual(await links(), ROOTS, 'a group page has no Switch group, no tools row');
+    assert.equal(await nav.locator('[aria-current=page]').getAttribute('href'), `/?group=${id}`);
     assert.equal(await group.locator('h1').isVisible(), true, 'its banner heads the page');
     await shows('a group', {});
     assert.equal(await group.getByRole('button', { name: /^Leave / }).isVisible(), false);
     await drawn(`#group-${id}`, 'a group page draws its controls');
+    for (const tab of ['people', 'invite', 'manage', 'files']) {
+      await visit(`?group=${id}&tab=${tab}`);
+      await drawn(`#group-${id}`, `${tab} draws its controls`);
+    }
     await group
       .getByRole('button', { name: /^Open shared files in (Finder|your file manager)$/ })
       .click();
@@ -480,6 +503,7 @@ try {
     assert.equal(await group.isVisible(), true, 'refresh retains selected stable id');
   }
 
+  await visit(`?group=${ids[2]}`);
   // By the keyboard alone, on the page as it was just loaded: Tab from a
   // thing's link reaches its Address, named with the thing; Enter opens its
   // popover and the focus goes into it, so a screen reader says what
@@ -512,9 +536,11 @@ try {
   // A person, by the keyboard alone. Tab from the first person reaches the
   // second, in reading order, named with how they stand; Enter opens their
   // popover and the focus goes into it; Escape gives it back. Opened again,
-  // a thing they share is a jump: Enter on it moves the focus to that
-  // thing's own way in, under its caption in the index.
+  // a thing they share is a jump: Enter on it opens Apps at that thing's own
+  // way in, under its caption in the index.
+  await visit(`?group=${ids[2]}&tab=people`);
   const door = page.locator(`#group-${ids[2]} .door > li > button`);
+  await door.first().waitFor();
   await door.first().focus();
   await page.keyboard.press('Tab');
   assert.equal(await focused(), 'Sam, on now', 'Tab goes from a person to the next');
@@ -531,18 +557,15 @@ try {
   assert.equal(await focused(), 'Sam, on now', 'Escape gives the focus back to the person');
   await page.keyboard.press('Enter');
   await pop.getByRole('link').first().press('Enter');
-  const landed = await page.evaluate(() => [
-    `#${document.activeElement.id}` === location.hash,
-    document.activeElement.textContent.trim(),
-    Boolean(document.activeElement.closest('.index')),
-  ]);
-  assert.deepEqual(
-    landed,
-    [true, 'Open Sam’s library (books)', true],
-    'a jump lands on the way in',
-  );
-  await page.keyboard.press('Escape');
-  await pop.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => document.querySelector('.index :target'));
+  const landed = await page.evaluate(() => {
+    const at = document.querySelector('.index :target');
+    const { top, bottom } = at.getBoundingClientRect();
+    return [at.textContent.trim(), top >= 0 && bottom <= innerHeight];
+  });
+  assert.deepEqual(landed, ['Open Sam’s library (books)', true], 'a jump lands on the way in');
+  await page.goBack();
+  await door.nth(1).waitFor();
   // Removing them is two presses by the keyboard, against this file's
   // stubbed node alone: Enter on the fold's summary, then on the button it
   // held, which was not there to press before. What was asked names the
@@ -561,11 +584,8 @@ try {
   assert.equal(await pop.evaluate((el) => el.contains(document.activeElement)), true);
   await page.keyboard.press('Escape');
 
-  // Normal links, Back, and rereads retain the selected group. Up by the
-  // breadcrumb's root, its own landmark on a group's page (grouped.js
-  // `Trail`), as the navigation above holds a link of the same name.
-  const crumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-  await crumb.getByRole('link', { name: 'All your groups', exact: true }).click();
+  // Normal links, Back, and rereads retain the selected group.
+  await nav.getByRole('link', { name: 'Home', exact: true }).click();
   await page.locator(`.group-list a[href$="group=${ids[0]}"]`).click();
   await page.locator(`#group-${ids[0]}`).waitFor();
   await page.goBack();
@@ -574,7 +594,7 @@ try {
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   assert.equal(await page.locator(`#group-${ids[2]}`).isVisible(), true);
 
-  await page.locator('.grouped-notice a').click();
+  await page.locator(`#group-${ids[2]} .grouped-notice a`).click();
   await page.locator('#home p.address').waitFor();
   assert.equal(await page.locator('#acts').isVisible(), true);
   assert.equal(await page.locator('#acts details').first().getAttribute('open'), '');
@@ -590,6 +610,12 @@ try {
     await page.locator('#home p.address').textContent(),
     `Your home page, the same address each time svrngs starts: ${origin}/`,
   );
+  // The rest on a second svrngs: one takes 4,096 requests a minute from a page (session.rs
+  // `PER_ORIGIN`), and this many page loads, faster than any person's, ask for more.
+  await page.goto(args.again);
+  await nav.waitFor();
+  origin = new URL(page.url()).origin;
+
   for (const [view, names] of Object.entries({
     computer: ['lent'],
     settings: ['acts', 'network', 'lending'],
@@ -613,7 +639,7 @@ try {
       );
       assert.equal(await page.locator('#lent a.share').getAttribute('href'), '/?view=share');
     }
-    await shows(view, { foot: ['settings', 'computer'].includes(view) });
+    await shows(view, { foot: view === 'settings' });
     assert.equal(await page.locator('#home > section[id^="group-"]:visible').count(), 0);
   }
 
@@ -705,7 +731,6 @@ try {
     };
     await page.getByText(expected[mode], { exact: false }).waitFor();
     if (mode === 'left') {
-      await page.getByRole('link', { name: 'All your groups', exact: true }).click();
       await page.getByRole('link', { name: 'Groups you left', exact: true }).click();
       await page.locator('#left').waitFor();
       assert.ok((await page.locator('#left').textContent()).includes('Welcome room'));

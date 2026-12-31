@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { svrngs } from '../../apps/client/svrngs.mjs';
-import { arrived, findLocalApp, launch, leftAt } from './page.mjs';
+import { arrived, findLocalApp, launch, leftAt, toInvite } from './page.mjs';
 import { HANG_GUARD_MS } from './timing.mjs';
 
 const [archive, world, mode, engine = 'chromium'] = process.argv.slice(2);
@@ -341,8 +341,9 @@ try {
   // The previous release's words or this one's, as either draws this first
   // run (#25: a Group badge on each card, the names said to be for good, the
   // look's button renamed).
-  const pizza = (page) => page.getByRole('link', { name: /^(?:group )?Pizza night(?: \(|$)/i });
-  await host.getByRole('link', { name: 'Make a group', exact: true }).click();
+  const pizza = (page) =>
+    page.locator('.group-list').getByRole('link', { name: /^Pizza night(?: \(|$)/i });
+  // In no group yet, Home itself holds making and joining (grouped.js `newcomer`).
   const make = host.locator('#make');
   await make
     .getByLabel(/^(A name for the group|Group name \(can’t be changed later\)):/)
@@ -350,13 +351,13 @@ try {
   await make.getByLabel(/^Your name in it(?: \(can’t be changed later\))?:/).fill('Sam');
   await make.getByRole('button', { name: 'Make a group' }).click();
   await host.getByText(/You made Pizza night/).waitFor();
-  await host.getByRole('link', { name: 'All your groups', exact: true }).click();
+  await host.getByRole('link', { name: /^(Home|All your groups)$/ }).click();
   await pizza(host).click();
+  await toInvite(host);
   await host.getByRole('button', { name: 'Invite people' }).click();
   const invitation = host.getByRole('button', { name: 'Copy the link', exact: true });
   const link = await copiedBy(host, invitation);
   assert.match(link, /^http:\/\/127\.0\.0\.1:\d+\/#\S+$/);
-  await friend.getByRole('link', { name: 'Join a group', exact: true }).click();
   const joining = friend.locator('#join');
   await joining.getByLabel('The link someone sent you:').fill(link);
   await joining.getByLabel(/^Your name in it(?: \(can’t be changed later\))?:/).fill('Bo');
@@ -370,7 +371,7 @@ try {
     assert.ok(groups[0].folders?.[0], 'Bo’s group has no folder');
     return groups;
   });
-  await friend.getByRole('link', { name: 'All your groups', exact: true }).click();
+  await friend.getByRole('link', { name: /^(Home|All your groups)$/ }).click();
   await pizza(friend).click();
   const [ours, theirs] = [s.folders[0], b.folders[0]];
   await writeFile(join(ours, 'order.txt'), 'mushroom and olives\n');
@@ -480,7 +481,7 @@ async function onTheHomePage({ sam, host, menu, pizza, first, installed }) {
   console.error('Update: a bad archive is refused; the same page offers a retry.');
   const held = await sam.holding();
   if (mode === 'by-hand') assert.match(held, /^\d+$/, 'one svrngs, started by hand, holds it');
-  await host.getByRole('link', { name: 'All your groups', exact: true }).click();
+  await host.getByRole('link', { name: /^(Home|All your groups)$/ }).click();
   await pizza(host).click();
   const home = host.url();
   const realArchive = join(world, archive);

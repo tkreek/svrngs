@@ -4,7 +4,7 @@ import { register } from 'node:module';
 import { test } from 'node:test';
 
 register('./pages/layout.mjs', import.meta.url);
-const { address, exposes, GroupPlaces, trail } =
+const { address, drawnAs, exposes, GroupPlaces, trail } =
   await import('../../crates/svrngs-node/src/home/page/grouped.js?v=__VERSION__');
 const { PLACES } = await import('../../crates/svrngs-node/src/home/page/group.js?v=__VERSION__');
 const { HOME, first } =
@@ -31,47 +31,71 @@ test('B destinations retain stable ids and refuse unknown views without exposing
     assert.equal(exposes({ q: { view: 'settings' } }, place), true);
   }
   assert.equal(exposes({ q: {} }, 'connection'), false);
-  assert.equal(exposes({ q: { view: 'computer' } }, 'connection'), true);
+  assert.equal(exposes({ q: { view: 'computer' } }, 'connection'), false);
+  assert.equal(exposes({ q: { view: 'settings' } }, 'connection'), true);
   for (const view of ['constructor', '__proto__', 'missing']) {
     assert.equal(exposes({ q: { view } }, 'acts'), false);
   }
   assert.equal(exposes({ q: { group: 'a', view: 'computer' } }, 'acts'), false);
-  // A lend's own page: What you lend alone, and the page's foot.
+  // A lend's own page: what you lend alone.
   assert.equal(address('computer', '', 'my films'), '/?view=computer&lend=my+films');
   const lend = { q: { view: 'computer', lend: 'my films' } };
-  for (const place of ['lent', 'connection']) assert.equal(exposes(lend, place), true, place);
-  for (const place of ['acts', 'network', 'borrowed']) assert.equal(exposes(lend, place), false);
+  assert.equal(exposes(lend, 'lent'), true);
+  for (const place of ['acts', 'network', 'borrowed', 'connection'])
+    assert.equal(exposes(lend, place), false, place);
+});
+
+// What of each group a page draws (grouped.js `drawnAs`): its apps on Home, on its own page the tab its
+// address names, Apps for none or one there is no such tab of, and on every other page nothing.
+// Planted, watched failing: `drawnAs` without `Object.hasOwn`, so `?tab=constructor` drew no tab.
+test('a group is drawn as its apps on Home, a tab at a time on its page, and nowhere else', () => {
+  const at = (q) => drawnAs({ q }, 'house');
+  assert.deepEqual([at({}), at({ view: 'groups' })], ['home', 'home']);
+  for (const tab of ['apps', 'people', 'files', 'invite', 'manage']) {
+    assert.equal(at({ group: 'house', tab }), tab);
+    assert.equal(address('groups', 'house', '', tab), `/?group=house&tab=${tab}`);
+  }
+  for (const tab of [undefined, '', 'home', 'constructor', 'missing'])
+    assert.equal(at({ group: 'house', tab }), 'apps', tab);
+  for (const q of [{ group: 'flat' }, { view: 'computer' }, { view: 'settings' }, { view: 'x' }])
+    assert.equal(at(q), null, JSON.stringify(q));
 });
 
 // Each page under a root says which, and its own name (grouped.js
-// `trail`): a group's and the overview's destinations under All your
-// groups, a lend's under This computer, each named as its link is. A root,
-// or a page not available here, has none. Planted, watched failing:
-// grouped.js without `trail`.
+// `trail`): making, opening and the groups left under joining, a lend's and
+// sharing under This computer, each named as its link is. A root, a group,
+// a step from every page, or a page not available here, has none. Planted,
+// watched failing: grouped.js without `trail`.
 test('a page under a root has a trail from it, a root none', () => {
   const groups = [
     { id: 'm', name: 'Maple St house' },
     { id: 'gone', name: 'Trip', left: true },
   ];
   const at = (q) => trail({ q, groups });
-  assert.deepEqual(at({ group: 'm' }), ['groups', 'Maple St house']);
   assert.deepEqual(at({ view: 'computer', lend: 'jellyfin' }), ['computer', 'jellyfin']);
   for (const [view, name] of [
-    ['join', 'Join a group'],
     ['make', 'Make a group'],
     ['open', 'Open a link'],
     ['left', 'Groups you left'],
   ])
-    assert.deepEqual(at({ view }), ['groups', name], view);
-  for (const q of [{}, { view: 'computer' }, { group: 'gone' }, { group: 'none' }, { view: 'x' }])
+    assert.deepEqual(at({ view }), ['join', name], view);
+  assert.deepEqual(at({ view: 'share' }), ['computer', 'Share']);
+  for (const q of [
+    {},
+    { view: 'computer' },
+    { view: 'join' },
+    { group: 'm' },
+    { group: 'none' },
+    { view: 'x' },
+  ])
     assert.equal(at(q), null, JSON.stringify(q));
 });
 
 // HOME's `again` with what was done (join.js, make.js, leaving.js) lands
-// where its address opens the page: All your groups, the form or the group
+// where its address opens the page: Home, the form or the group
 // left behind. One with none leaves the page where it is, as a removal on
 // a group's page does.
-test('making, joining and leaving land on All your groups, leaving the form or group behind', () => {
+test('making, joining and leaving land on Home, leaving the form or group behind', () => {
   const { step } = HOME({});
   const state = { at: { groups: 'read', said: 'none' } };
   const done = { joined: { joined: 'House' }, made: { made: 'New' }, left: { left: 'Trip' } };

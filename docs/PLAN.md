@@ -107,8 +107,8 @@ are examples to test. Work in this order on the real pages.
    Share and Invite. Keep adding an app to the group's files distinct
    from lending a running program. Show whose computer must be on,
    what opening permits and what to do if it is off or full.
-2. **Run the group.** Keep People beside Shared apps, one jump away on
-   a narrow screen. Sam can see what Kim shares, invite a member, host a
+2. **Run the group.** Keep People one press from Shared apps, a tab beside
+   it at any width. Sam can see what Kim shares, invite a member, host a
    guest, link a phone and remove access. Show who each action affects
    before it happens. Keep handover and leaving in Manage this group.
    This computer holds Sam's lends across groups. Settings opens network

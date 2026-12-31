@@ -9,7 +9,7 @@ In the commands below, `svrngs` means `~/.local/bin/svrngs` if your terminal doe
 ## Lend it from your home page
 
 1. Start the program as you always do. Say Sam starts Jellyfin.
-2. Choose **Share** on your home page, or **Share an app** on **This computer**. Paste `http://localhost:8096` to select Jellyfin. Sharing opens the whole app, even if you paste a link to a particular movie.
+2. On your home page, press **Share from this computer**. Paste `http://localhost:8096` to select Jellyfin. Sharing opens the whole app, even if you paste a link to a particular movie.
 3. Without an address, press **Find apps here**. Search by program, folder, process ID or a port like `:8096`. If you see several copies of Node, open **node** and pick the port beside your project folder. You can also start the app and press **Look again**. **New** marks ports absent from the previous list.
 4. Check what the app needs, such as accounts for each person. Choose the groups who can open it and press **Review → House**. Starting in a group can put you straight into review.
 
@@ -136,7 +136,7 @@ Your friends see **Sam’s films (jellyfin)**. Without `--name`, it's **Sam’s 
 svrngs share 8096 --limit 3 --group <group>
 ```
 
-Or press **Configure** on its line under **What you lend**, then **More settings**, type a number in **How many people at once:** and press **Let in this many**; **Let everyone in** takes the limit off. Someone counts as using it while a request of theirs runs and for 30 seconds after. The fourth person sees *"jellyfin is lent to 3 people at once, and 3 are using it now: try again when one stops. That number is the choice of the person who lends it, and they can change it."*
+Or press **Configure** on its line under **This computer**, then, under **Limits**, type a number in **How many people at once:** and press **Let in this many**; **Let everyone in** takes the limit off. Someone counts as using it while a request of theirs runs and for 30 seconds after. The fourth person sees *"jellyfin is lent to 3 people at once, and 3 are using it now: try again when one stops. That number is the choice of the person who lends it, and they can change it."*
 
 ## Give each person an amount, and an end
 
@@ -306,7 +306,7 @@ With no limit on how many at once, sharing pauses: your friends are told you're 
 svrngs unshare films
 ```
 
-It says *"You no longer lend films."* Or press **Configure** on its line under **What you lend**, then **Stop lending**: the page goes back to **This computer** and says *"You stopped lending films."* If you opened films to your WiFi ([tv.md](tv.md)), that closes too. If svrngs runs films for you, it keeps running.
+It says *"You no longer lend films."* Or press **Configure** on its line under **This computer**, then **Stop lending**: the page goes back to **This computer** and says *"You stopped lending films."* If you opened films to your WiFi ([tv.md](tv.md)), that closes too. If svrngs runs films for you, it keeps running.
 
 ## How your friends open it
 

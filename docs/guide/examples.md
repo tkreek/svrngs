@@ -47,7 +47,7 @@ svrngs's source at your version.
    ```
 3. Start the one you want: its README's **Run it** has the line. Leave that
    terminal open; closing it stops the example.
-4. For a lent one: on your home page, choose **Share** and paste the
+4. For a lent one: on your home page, choose **Share from this computer** and paste the
    local address (for example `http://localhost:8090`). Check **Its name:**
    and **Which program:**, tick your group, press **Review**, then
    **Yes, lend it**. More in [Lend](lend.md).

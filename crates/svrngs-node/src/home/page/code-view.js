@@ -79,7 +79,7 @@ const first = (listed, open) =>
   );
 
 /** @type {Machine<State, Message, Effect>} */
-export const CODE = {
+const CODE = {
   states: { list: ['reading', 'read', 'unread'], file: ['none', 'reading', 'read', 'unread'] },
   step: (state, message) => {
     switch (message.type) {
@@ -130,17 +130,6 @@ export const FileTable = ({ files, name }) => html`
   </table>
 `;
 
-// The files, each shown one a link to its own address, the open one
-// marked; one not shown named with why.
-/** @param {{ listed: Listed, open?: string, at: (file: string) => string }} props */
-function Files({ listed, open, at }) {
-  const name = (/** @type {Entry} */ entry) =>
-    entry.read
-      ? html`<a href=${at(entry.path)} aria-current=${entry.path === open ? 'page' : undefined}>${entry.path}</a>`
-      : html`${entry.path} <small>not shown: ${WHY[entry.why ?? 'binary']}</small>`;
-  return html`<${FileTable} files=${listed.files} name=${name} />`;
-}
-
 // The file open, as text; a file the address names takes the focus once
 // read, as a page it opened.
 /** @param {{ state: State, focus: boolean }} props */
@@ -185,12 +174,17 @@ export function CodeView({ s: home, title }) {
   const waiting = listed.waiting
     ? ` ${listed.waiting} more ${listed.waiting === 1 ? 'file isn’t' : 'files aren’t'} shown yet.`
     : '';
-  const at = (/** @type {string} */ path) => codeAddress(namespace, key, name, path);
+  // The files, each shown one a link to its own address, the open one
+  // marked; one not shown named with why.
+  const entryName = (/** @type {Entry} */ entry) =>
+    entry.read
+      ? html`<a href=${codeAddress(namespace, key, name, entry.path)} aria-current=${entry.path === state.read?.path ? 'page' : undefined}>${entry.path}</a>`
+      : html`${entry.path} <small>not shown: ${WHY[entry.why ?? 'binary']}</small>`;
   return html`
     <h1>${title}</h1>
     <p>Read from ${listed.person}’s computer just now. ${many(shown.length, 'file')}, ${size(all)}. You can read it here; nothing you do changes it.${waiting}</p>
     <div class="code-parts">
-      <${Files} listed=${listed} open=${state.read?.path} at=${at} />
+      <${FileTable} files=${listed.files} name=${entryName} />
       <section><${Opened} state=${state} focus=${file !== ''} /></section>
     </div>
   `;

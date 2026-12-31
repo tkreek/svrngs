@@ -2,10 +2,10 @@
 // One review per port. Share looks only on request. A managed program can ask for its own port from This computer.
 import { html, useEffect, useMachine, useState, useRef } from '../ui/view.js?v=__VERSION__';
 import { LENDING } from './lent-read.js?v=__VERSION__';
-import { LendPage, Lent } from './lent-row.js?v=__VERSION__';
+import { LendPage, Lent, undone } from './lent-row.js?v=__VERSION__';
 import { awaited } from './group-reading.js?v=__VERSION__';
 import { called, chosen, GroupChoice } from './group-choice.js?v=__VERSION__';
-import { address, colour, lendShown } from './grouped.js?v=__VERSION__';
+import { address, colour, lendShown, notices, overview } from './grouped.js?v=__VERSION__';
 import { RUNNING, answered } from './running-look.js?v=__VERSION__';
 import { Found, groupNames, LendHere, Run, SAID, useRuns } from './running-here.js?v=__VERSION__';
 /** @import { Choice } from './group-choice.js?v=__VERSION__' */
@@ -62,6 +62,8 @@ export function Lending({ s, home }) {
   const lent = state.lent ?? [];
   const byName = new Map(lent.map((lend) => [lend.name, lend]));
   const companions = Map.groupBy(lent, (lend) => lend.part_of);
+  if (overview(s))
+    return html`<${Needs} s=${s} waiting=${lent.filter((lend) => undone(lend, state.readers?.[lend.name]))} />`;
   const running = new Map(runs.rows.map((row) => [row.name, row]));
   /** @param {Lend} lend */
   function of(lend) {
@@ -105,12 +107,23 @@ export function Lending({ s, home }) {
         return html`<li key=${row.name}><${Run} row=${row} runs=${runs} home=${home}>${row.name} · ${how}, not lent ${groups.length > 0 && kept.port > 0 && html`<button aria-label=${`Lend ${row.name}`} onClick=${() => ask({ type: 'look', kept })}>Lend</button>`}<//></li>`;
       });
     return html`<section id="lent">
-    <header><h2>What you lend</h2>${groups.length > 0 && html`<a class="share" href=${address('share')}>Share an app</a>`}</header>
+    <header>${groups.length > 0 && html`<a class="share" href=${address('share')}>Share an app</a>`}</header>
     <div id="running"><p role="status">${SAID[look.at.running](look)}${runs.said}</p>${look.at.running === 'looked' && html`<${Results} key=${look.asked?.running} look=${look} groups=${groups} home=${home} />`}</div>
     ${said(state, rows.length + idle.length)}
     ${rows.length + idle.length > 0 && html`<ul>${rows}${idle}</ul>`}
   </section>`;
   }
+}
+
+// What waits on the person, on Home: versions to say yes to, and lends that wait on their lender. Nothing when none do.
+/** @param {{ s: HOME.State, waiting: Lend[] }} props */
+function Needs({ s: state, waiting }) {
+  const lends = waiting.map(
+    ({ name }) =>
+      html`<li><strong>${name}</strong><p><a href=${address('computer', '', name)}>Finish setting it up.</a> It waits on you.</p></li>`,
+  );
+  const all = [...notices(state), ...lends];
+  return all.length > 0 && html`<section id="needs"><h2>Needs you</h2><ul>${all}</ul></section>`;
 }
 
 /** @param {Shown} row */

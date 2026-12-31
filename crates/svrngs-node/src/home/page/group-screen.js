@@ -11,7 +11,7 @@ import { many, whose } from '../question.js?v=__VERSION__';
 import { colour } from './grouped.js?v=__VERSION__';
 import { SCREEN } from './on-screen.js?v=__VERSION__';
 /** @import { Group, Lends } from './group.js?v=__VERSION__' */
-/** @import { Effect, Since, State } from './on-screen.js?v=__VERSION__' */
+/** @import { Effect, State } from './on-screen.js?v=__VERSION__' */
 /** @import { Drawn } from '../ui/view.js?v=__VERSION__' */
 /** @import * as GROUP from './group.js?v=__VERSION__' */
 /** @import { PlaceProps } from './home-reading.js?v=__VERSION__' */
@@ -32,30 +32,6 @@ const countLine = (state, group) => {
   const [people, on, things] = counted(state.rows, lends.lent, lends);
   return `${many(people, 'person', 'people')} · ${on} on now · ${many(things, 'thing')} lent`;
 };
-
-// Beside a group on a screen: who joined and what was lent since the
-// screen opened, newest first, the newest marked new (on-screen.js
-// SCREEN's `since`).
-/**
- * What arrived since the screen opened, newest first.
- * @typedef {{ since: Since[] }} SinceOpenedProps
- */
-
-/** @param {SinceOpenedProps} props */
-function SinceOpened({ since }) {
-  const lines = since.map(
-    ([time, words], i) =>
-      html`<li><time>${time}</time> ${words} ${i === 0 && html`<mark>new</mark>`}</li>`,
-  );
-  return html`
-    <aside>
-      <h2>Since this screen opened</h2>
-      <p>Kept on this screen only: it starts over when the screen is opened again.</p>
-      <ol>${lines}</ol>
-      <p>Nothing new yet. Who joins, and what they lend, shows here as it happens.</p>
-    </aside>
-  `;
-}
 
 // What SCREEN runs first: the tab's title, and, where this computer is in
 // the group (`here`), its first read. `here` is never true without
@@ -91,12 +67,23 @@ function Screen({ s: { groups, q: query } }) {
   const door =
     state.rows &&
     html`<${Door} rows=${state.rows} lent=${lends.lent} lends=${lends} newest=${state.newest} />`;
+  // Beside a group on a screen: who joined and what was lent since the
+  // screen opened, newest first, the newest marked new (on-screen.js SCREEN's `since`).
+  const lines = state.since.map(
+    ([time, words], i) =>
+      html`<li><time>${time}</time> ${words} ${i === 0 && html`<mark>new</mark>`}</li>`,
+  );
   return html`
     <section data-colour=${colour(group.id)}>
       <h2>${name}${made}</h2>
       <p>${countLine(state, group)}</p>
       <div>${door}</div>
-      <${SinceOpened} since=${state.since} />
+      <aside>
+        <h2>Since this screen opened</h2>
+        <p>Kept on this screen only: it starts over when the screen is opened again.</p>
+        <ol>${lines}</ol>
+        <p>Nothing new yet. Who joins, and what they lend, shows here as it happens.</p>
+      </aside>
       <footer>
         <p>Lit: answered just now. Dashed: did not answer. Dotted: in from a phone.</p>
         <p>Each thing lent opens in a tab as ${group.person}, from this computer.</p>

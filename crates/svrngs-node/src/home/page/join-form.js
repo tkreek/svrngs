@@ -53,7 +53,7 @@ function JoinForm({ home }) {
   `;
 }
 
-// A link kept from a library stays available even with no groups. Group apps live on All your groups.
+// A link kept from a library stays available even with no groups. Group apps live on Home.
 /** @param {PlaceProps} props */
 function Using({ s: { round } }) {
   const [state, send] = useMachine('BORROWED', BORROWED, { at: { borrowed: 'reading' } });
