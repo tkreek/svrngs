@@ -132,9 +132,11 @@ async function serve() {
         ? join(HERE, '../kit/kit.js')
         : join(HERE, 'page', normalize(path === '/' ? 'index.html' : path));
     try {
+      // Read before the 200 is written: a missing file is then a 404, not headers written twice.
+      const read = await readFile(file);
       res
         .writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
-        .end(await readFile(file));
+        .end(read);
     } catch {
       res.writeHead(404).end();
     }
