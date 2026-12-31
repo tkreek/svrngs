@@ -45,3 +45,59 @@ test('an open whose code was spent says so and to open svrngs from the computer 
     delete globalThis.location;
   }
 });
+
+// Plant: session.js's `ready` loop taken out, the page opens itself again at once, refused or not.
+test('a browser svrngs refuses for now waits and says so, and opens the page once it is let in', async () => {
+  const said = { textContent: '' };
+  const did = [];
+  const keys = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const { setTimeout: timer, fetch: asked } = globalThis;
+  let refusals = 2;
+  const kept = () => {
+    const tx = { objectStore: () => ({ get: () => ({ result: 'key' }) }) };
+    queueMicrotask(() => tx.oncomplete());
+    return tx;
+  };
+  const opened = () => {
+    const request = { result: { transaction: kept, close() {} } };
+    queueMicrotask(() => request.onsuccess());
+    return request;
+  };
+  let left;
+  const gone = new Promise((yes) => (left = yes));
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      serviceWorker: { register: async () => {}, ready: Promise.resolve(), controller: {} },
+    },
+  });
+  Object.assign(globalThis, {
+    document: { getElementById: (id) => (id === 'svrngs-session-state' ? said : null) },
+    indexedDB: { open: opened },
+    location: {
+      pathname: '/',
+      search: '?view=settings',
+      hash: '',
+      replace: (at) => left(did.push(at)),
+    },
+    fetch: async (to) => {
+      did.push(String(to));
+      return { ok: refusals-- <= 0 };
+    },
+    setTimeout: (run, ms) => {
+      did.push(`${ms}: ${said.textContent}`);
+      return timer(run, 0);
+    },
+  });
+  try {
+    await import('../../crates/svrngs-node/src/home/session.js?refused');
+    await gone;
+    const wait = '1000: svrngs is not letting this browser in right now. Trying again…';
+    const ready = '/svrngs-session-ready';
+    assert.deepEqual(did, [ready, wait, ready, wait, ready, '/?view=settings']);
+  } finally {
+    Object.assign(globalThis, { setTimeout: timer, fetch: asked });
+    Object.defineProperty(globalThis, 'navigator', keys);
+    for (const name of ['document', 'location', 'indexedDB']) delete globalThis[name];
+  }
+});
