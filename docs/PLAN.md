@@ -142,7 +142,7 @@ are examples to test. Work in this order on the real pages.
    lamp from its own page. Sam stops sharing and the board stays paired.
    Repeat with a different HTTP-over-iroh device that needs no code.
 
-Use one `look.css` across computer and phone. Keep bold type, hard rules,
+Use one `look.css` across computer and phone. Keep quiet lines, soft corners,
 stable group colours and visible focus. Show what changed in place.
 Spend words on consequences and recovery. Reuse the lists and editors.
 No illustration assets, background scans, ranking service or hardware
