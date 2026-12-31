@@ -35,11 +35,9 @@ fn main() {
     let format = match target.as_str() {
         "aarch64-apple-darwin" => Format::MachO("arm64"),
         "x86_64-apple-darwin" => Format::MachO("x86_64"),
-        "x86_64-unknown-linux-gnu" | "x86_64-unknown-linux-musl" | "aarch64-unknown-linux-musl" => Format::Elf,
+        t if t.ends_with("-unknown-linux-gnu") || t.ends_with("-unknown-linux-musl") => Format::Elf,
         "x86_64-pc-windows-msvc" => Format::Coff,
-        _ => panic!(
-            "svrngs-db builds cr-sqlite for the release's targets, x86_64 Linux gnu and Windows msvc, not {target}"
-        ),
+        _ => panic!("svrngs-db builds cr-sqlite for the release's targets, Linux gnu and Windows msvc, not {target}"),
     };
     // Mach-O's names carry a leading underscore.
     let shim = format!("{}{SHIM}", if matches!(format, Format::MachO(_)) { "_" } else { "" });
