@@ -380,6 +380,17 @@ if (typeof document !== 'undefined' && document.getElementById('svrngs-session-s
       await new Promise((yes) =>
         navigator.serviceWorker.addEventListener('controllerchange', yes, { once: true }),
       );
+    // Asked before the page is opened again: refused still (session.rs `Spent::OriginFull`), it
+    // would be this page once more, loading itself many times a second.
+    const ready = () =>
+      fetch('/svrngs-session-ready', { cache: 'no-store' }).then(
+        (answer) => answer.ok,
+        () => false,
+      );
+    while (!(await ready())) {
+      said.textContent = 'svrngs is not letting this browser in right now. Trying again…';
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
     location.replace(at);
   })().catch((error) => {
     said.textContent = error.message;
