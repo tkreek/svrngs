@@ -55,7 +55,7 @@ Promise.all([
     // made on, such as the group they left.
     let shown = store.get().q;
     const kept = () => {
-      const to = address(shown.view, shown.group, shown.lend);
+      const to = address(shown.view, shown.group, shown.lend, shown.tab);
       trace(`HOME: ${store.get().at.said} said, once, so the address is ${to}`);
       history.replaceState(null, '', to);
     };

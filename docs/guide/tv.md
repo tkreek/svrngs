@@ -32,7 +32,7 @@ That opens every lend called `jellyfin` in your groups, yours or a friend's.
 
 ## Put your group on a screen
 
-At the foot of your group's part of your home page, click **Show Lab on a screen** (with your group's name). A tab opens that shows:
+On your home page, open your group's **Manage** and click **Show Lab on a screen** (with your group's name). A tab opens that shows:
 
 - everyone in the group, lit while their computer answers (dashed: didn't answer; dotted: in from a phone);
 - what each person lends, inside their window, each opening in a tab as you;

@@ -145,7 +145,7 @@ test('a lend whose code is shown has a Code link in its group, after Address', a
 // failing: code-view.js drawing the file with `dangerouslySetInnerHTML`.
 test('a lend’s code is a table of its files and one file as text', async () => {
   const page = await open(`${AT}${code}`, answers());
-  assert.deepEqual(page.text('nav.trail li'), ['All your groups', 'Dee’s plotter: its code']);
+  assert.deepEqual(page.text('nav.trail li'), ['Home', 'Dee’s plotter: its code']);
   assert.equal(page.text('#home h1')[0], 'Dee’s plotter: its code');
   const said = page.text('#home p').join('\n');
   assert.ok(

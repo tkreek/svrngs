@@ -123,7 +123,8 @@ test('a short address not ready says what, why and how to retry', async () => {
 // Someone held at an ended invitation is listed with the name they typed
 // and their code, and Let in posts that key for that group (home.rs
 // `let_in`), said in place, the row gone. Planted, watched failing:
-// group-links.js `Asks` not drawn in `Links`.
+// group-links.js `Asks` not drawn; and, of its place, grouped.js drawing `asks` under Invite,
+// where nobody saw it who was not there already.
 test('who asks to join is listed with their code, and Let in lets that key in', async () => {
   const posted = [];
   const asking = [['k1', 'Dee', '482 913']];
@@ -135,6 +136,9 @@ test('who asks to join is listed with their code, and Let in lets that key in', 
     }),
   );
   const row = words(page.all('ul.asks li')[0]);
+  const hidden = (at) =>
+    Boolean(at?.attributes) && ('hidden' in at.attributes || hidden(at.parentNode));
+  assert.ok(!hidden(page.all('ul.asks')[0]), 'on Home, not behind a tab');
   assert.equal(row, '“Dee” asks to join. Their code: 482 913. Let Dee in');
   await page.press('ul.asks button', 'Let Dee in');
   assert.deepEqual(posted, [['house', 'k1']]);

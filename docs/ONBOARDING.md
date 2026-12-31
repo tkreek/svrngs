@@ -40,7 +40,7 @@ to that group and its real folder, with a way back to all groups. The haiku
 invitation remains optional host-written content in `WELCOME.txt`.
 HOME now reads the existing `#group-<id>` destination once: the welcome hides
 other groups and management controls, explains sharing and offers the existing
-folder opener. **All your groups** navigates to `/`; refreshing that page or
+folder opener. **Home** navigates to `/`; refreshing that page or
 rereading groups does not return to the welcome. Missing/unread targets and
 unknown/absent folders give explicit recovery guidance. The local browser
 proof and matching-build retry procedure are in

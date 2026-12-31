@@ -682,6 +682,11 @@ impl Person {
         format!("http://{}/?group={id}", self.page)
     }
 
+    /// The group `id`'s own page at `tab`: `people`, `files`, `manage` or `invite` (grouped.js `TABS`).
+    pub fn group_tab(&self, id: &str, tab: &str) -> String {
+        format!("{}&tab={tab}", self.group_page(id))
+    }
+
     /// Its svrngs stopped, and gone once this returns.
     pub async fn stop(mut self) {
         match &mut self.runs {

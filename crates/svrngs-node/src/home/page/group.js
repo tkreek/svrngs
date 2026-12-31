@@ -7,12 +7,12 @@
 // draws `Group` with no DOM, so it holds no hook. The types here are the
 // group's as /v1/groups, /v1/rail/people and /v1/lends answer, which each
 // feature's place is drawn with.
-import { html, useState } from '../ui/view.js?v=__VERSION__';
+import { html } from '../ui/view.js?v=__VERSION__';
 import { whose } from '../question.js?v=__VERSION__';
 import { unasked } from './group-reading.js?v=__VERSION__';
-import { colour, GroupPlaces } from './grouped.js?v=__VERSION__';
-import { Badge } from '../ui/badge.js?v=__VERSION__';
+import { address, apart, colour, GroupPlaces, Notice } from './grouped.js?v=__VERSION__';
 /** @import { Drawn } from '../ui/view.js?v=__VERSION__' */
+/** @import { Tab } from './grouped.js?v=__VERSION__' */
 /** @import { Lend, Named, Removal, PeopleRow, Shelved } from '../question.js?v=__VERSION__' */
 /** @import { Visitor } from '../ui/visitors.js?v=__VERSION__' */
 /** @import { Change } from '../ui/changes.js?v=__VERSION__' */
@@ -59,7 +59,6 @@ const BACKUP = {
  * @typedef {object} PlaceProps
  * @property {Group} g
  * @property {State} s
- * @property {import('../ui/door.js?v=__VERSION__').Find} find
  * @property {Home} home
  * @property {string} me
  * @property {Group[]} groups
@@ -86,18 +85,18 @@ const BACKUP = {
  * @property {Group[]} groups
  * @property {Record<string, State>} reads
  * @property {string} [joined]
- * @property {boolean} [hidden]
- * @property {Drawn} [notice] what needs the person, said under the heading (grouped.js `Notice`)
+ * @property {Tab | null} [tab] what of it is drawn (grouped.js `drawnAs`), its apps unless given; none hides it
  */
 
 // Each place of a group's section, in the order it draws them: the index,
-// its people, its folder, the links made here, leaving, removals, who is
+// its people, its folder, who asks to join, the links made here, leaving, removals, who is
 // visiting, the shelf, and its link to a screen (`show`). A file that
 // draws nothing draws nothing here.
 export const PLACES = /** @type {const} */ ([
   'index',
   'people',
   'folder',
+  'asks',
   'links',
   'leave',
   'removals',
@@ -114,13 +113,8 @@ export const PLACES = /** @type {const} */ ([
 // should show as loading until they're loaded"; svrn-docs rings/demo/runs/webkit-wall/
 // 2026-11-03/home-group-gate-2.txt). Read again, it keeps what it drew.
 /** @param {GroupProps & { s: State }} props */
-function GroupRead({ g: group, s: state, places, ...props }) {
-  const drawnWith = {
-    g: group,
-    s: state,
-    find: useState(/** @type {import('../ui/door.js?v=__VERSION__').Query} */ ('')),
-    ...props,
-  };
+function GroupRead({ places, tab, ...drawnWith }) {
+  const { g: group, s: state } = drawnWith;
   const name = group.name ?? 'this group';
   const first = state.at.people === 'reading' && !state.people;
   const unread = state.at.people === 'unread' || state.at.lends === 'unread';
@@ -129,7 +123,7 @@ function GroupRead({ g: group, s: state, places, ...props }) {
     names.map((place) => places[place] && html`<${places[place]} ...${drawnWith} />`);
   return html`
     ${first && html`<p class="said">Reading ${name}…</p>`}
-    <${GroupPlaces} draw=${drawn} s=${state} />
+    <${GroupPlaces} tab=${tab ?? 'apps'} draw=${drawn} s=${state} />
     ${unread && html`<p>This computer cannot read what ${name} lends: ${state.why}</p>`}
   `;
 }
@@ -151,27 +145,34 @@ function below(group, name, props) {
   return html`<${GroupRead} g=${group} ...${props} s=${props.s ?? unasked(group.id)} />`;
 }
 
-// The section, in its group's colour (look.css `data-colour`), headed by
-// its name and whose it is, with what needs the person under it. A
-// group's page shows no other heading above it (`#intro` is hidden
-// there), so its banner is the page's first heading, an h1, and the
-// headings under it step from h2 (grouped.js `GroupPlaces`); look.css
-// draws each as it was drawn. When this computer meets the group at its
-// fallback (surface.rs `Held::fallback`), said after the group's controls
-// under Connection details, closed at first: how it reaches the group is
-// not what a person came to do (docs/APP_ACCESS_AND_STOP.md A3). A group
-// that cannot be read is said under the heading, where it stops them.
-/** @param {GroupProps} props */
-export function Group({ g: group, notice, ...props }) {
-  const name = group.name ?? 'this group';
-  const heading = group.name ?? 'A group whose name this computer cannot read';
+// A group's heading: on Home its name, a link to its page; there its banner, an h1, as no other
+// heading is above it (look.css hides `#intro`), so the tabs' headings under it step from h2.
+/** @param {Pick<GroupProps, 'g' | 'tab' | 'groups'>} props */
+function heading({ g: group, tab, groups }) {
+  const said = group.name ?? 'A group whose name this computer cannot read';
+  if (tab === 'home') {
+    const whom = apart(groups, group);
+    return html`<h2><a href=${address('groups', group.id)}>${said}</a>${whom && html`<small>${whom}</small>`}</h2>`;
+  }
   const made = group.made && html`<small> (${whose(group.made)})</small>`;
+  return html`<h1 class=${said.length > 24 ? 'long' : undefined}>${said}${made}</h1>`;
+}
+
+// The section, in its group's colour (look.css `data-colour`): its heading, what needs the person
+// under it, then the tab the address names. How it is reached is under Manage, and under a group
+// that cannot be read, which has no tabs, where it stops them, closed at first: how it reaches
+// the group is not what a person came to do (docs/APP_ACCESS_AND_STOP.md A3).
+/** @param {GroupProps} props */
+export function Group({ g: group, ...props }) {
+  const name = group.name ?? 'this group';
+  const { tab } = props;
+  const tabless = tab !== 'home' && (Boolean(group.older) || group.removed !== false);
   return html`
-    <section id=${`group-${group.id}`} data-colour=${colour(group.id)} hidden=${props.hidden}>
-      <h1 class=${heading.length > 24 ? 'long' : undefined}><${Badge}>Group<//> ${heading}${made}</h1>
-      ${notice}
+    <section id=${`group-${group.id}`} data-colour=${colour(group.id)} hidden=${tab === null}>
+      ${heading({ g: group, tab, groups: props.groups })}
+      ${tab && tab !== 'home' && html`<${Notice} read=${props.s} g=${group} />`}
       ${below(group, name, props)}
-      ${group.fallback && html`<details class="said"><summary>Connection details</summary><p>${BACKUP[group.fallback](name)}</p></details>`}
+      ${(tab === 'manage' || tabless) && group.fallback && html`<details class="said"><summary>Connection details</summary><p>${BACKUP[group.fallback](name)}</p></details>`}
     </section>
   `;
 }

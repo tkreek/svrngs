@@ -106,7 +106,10 @@ async fn lends(scene: &Scene, who: &Person, name: &str) -> tokio::process::Child
 /// `who`'s home page for `group`, re-read each second, once it says `words`, within the hang guard: what it says
 /// (group.js `below`).
 async fn home_says(browsers: &mut Browsers, who: &Person, group: &str, words: &str) -> String {
-    let url = who.group_page(group);
+    let url = match words {
+        OPEN_FILES => who.group_tab(group, "files"),
+        _ => who.group_page(group),
+    };
     let got = browsers
         .tell(json!({ "do": "goto", "who": who.name.to_lowercase(), "url": url, "wait": words }))
         .await;
@@ -122,9 +125,7 @@ async fn home_says(browsers: &mut Browsers, who: &Person, group: &str, words: &s
 /// A newcomer's three things: the home page lists the group, its folder
 /// and both lends; Sam's films open from it, as `who`; the trip on disk.
 async fn newcomer(browsers: &mut Browsers, who: &Person, group: &str, trip: &[(String, Vec<u8>)]) {
-    // Each waited for: the page reads its groups and lends again each
-    // second, and at a load of 155 it listed Sam's films before the
-    // group's folder.
+    // Each waited for: at a load of 155 the page listed Sam's films before the group's folder, which is under Files.
     for words in ["Sam’s films", GROUP, OPEN_FILES, "Ana’s music"] {
         home_says(browsers, who, group, words).await;
     }

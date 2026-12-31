@@ -6,7 +6,7 @@
 // where svrngs runs it; then Configure, a link to its own page
 // (`LendPage`), which reads Needs you, lit as what to do is, where the
 // lend waits on its lender (`undone`), as each group has one (the operator, 2026-12-05:
-// a lend's settings opened in place made This computer thousands of
+// a lend's settings opened in place made this list thousands of
 // pixels tall at scale, and nothing said whose they were); and I'm using
 // it (`Mine`), shown and not offered where nobody can open the lend (the
 // operator, 2026-12-06: no act that leads nowhere). A lend going with it
@@ -19,12 +19,12 @@
 // friends can't open it, Keep sharing it when it is held; then, each part under its own heading, side
 // by side where there is room (look.css `.parts`), who can open it, one box
 // a group of HOME's, each by its stable id, and whether it is for programs,
-// so friends see its address first; and lending by a link (lent-borrow.js);
+// so friends see its address first; how many at once and until when; and lending by a link (lent-borrow.js);
 // then the apps' account, a button for each change (lend-change.js CHANGE). A lend bundled with
 // another says so, in place of I'm using it, who can open it and how many at once. What is seldom changed
-// is folded under More settings: how many at once, its bundle (`GoesWith`), a header, and
+// is folded under More settings: its bundle (`GoesWith`), a header, and
 // signing people in with svrngs, with the app form's fill once that is
-// turned on (`SigningOn`). Then Stop lending, the offer to keep its
+// turned on. Then Stop lending, the offer to keep its
 // program running, where it is shared only while that runs
 // (keep-running.js), where svrngs runs it, its Start or Stop and rules
 // (running-here.js `Run`), and last its activity, read after what changes
@@ -74,21 +74,6 @@ import { address } from './grouped.js?v=__VERSION__';
  * @property {LentProps[]} [going] the lends going with it, each drawn as it is
  * @property {string[]} [can] the lends it may go with (what-you-lend.js `of`)
  */
-
-/** @import { Signed } from './lend-change.js?v=__VERSION__' */
-
-// What a lend's app form is filled with, the one time its lender turns
-// signing people in with svrngs on: the issuer, the client and its secret,
-// and the deviations in their words. The secret is shown here once and
-// nowhere else, never in a request, a link or a trace line
-// (SIGN_IN_WITH_SVRNGS §5 "Turning it on"): a read again keeps its row, so
-// keeps it shown, and a load of the page, which reads none, shows it no
-// more.
-/** @param {{ c: Signed }} props */
-function SigningOn({ c: fill }) {
-  const after = `. ${fill.deviations} Copy the secret now: it is not shown again. `;
-  return html`<p>Sign-in credentials created; app setup still required. Follow the app’s OpenID Connect setup guide: install any required OpenID Connect plugin, then configure it with issuer <code>${fill.issuer}</code>, client id <code>${fill.client_id}</code>, client secret <code>${fill.client_secret}</code>. Reach the issuer from the app server on this computer, not the computer of the person opening the app; a container has its own loopback. Test sign-in through the group’s app list after setup. <a href="https://github.com/alexsbryan/svrngs/tree/main/apps">App setup guides</a>${after}</p>`;
-}
 
 // The names of the groups a lend is lent to, "House and Trip", every id
 // named, one this computer holds no group for by its start; '' for none.
@@ -282,7 +267,7 @@ const answering = ({ answers = [], unread }) => {
   return now ? `Now answering: ${now}.` : 'Nothing answers on its port now.';
 };
 
-// A lend's line, on This computer and as its page's heading: where
+// A lend's line, under This computer and as its page's heading: where
 // friends can't open it, Closed when it is held, else Not running
 // (question.js `notRunning`), marked and in words, so the color is not
 // the only sign; who can open it, a group's badge each, or the words for
@@ -308,10 +293,6 @@ const usedBy = ({ measured }) => {
   };
 };
 
-/** @param {Lend} lend */
-const spent = (lend) =>
-  !lend.part_of && usedBy(lend).all !== '' && html` · <strong>${usedBy(lend).all}</strong>`;
-
 // What a lend friends can't open is marked: ended (door/mine.rs `ended`) before closed, before its program not
 // running or not ready; '' when they can.
 /** @param {Lend} lend */
@@ -325,7 +306,9 @@ const line = (lend, groups) => {
   const state = marked(lend);
   const using = (lend.limit ?? 0) > 0 ? `${lend.using} of ${lend.limit}` : lend.using;
   const own = !lend.part_of;
-  return html`<span>${titled(lend)}${state && html` · <strong class="bad">${state}</strong>`}${own && whoOf(lend, groups)}${own && !state && ` · ${using} using`}${own && !state && lend.ends !== undefined && ` · ends ${clock(lend.ends)}`}${spent(lend)}${codeOf(lend)}</span>`;
+  const out = own ? usedBy(lend).all : '';
+  const open = own && !state;
+  return html`<span>${titled(lend)}${state && html` · <strong class="bad">${state}</strong>`}${own && whoOf(lend, groups)}${open && ` · ${using} using${lend.ends !== undefined ? ` · ends ${clock(lend.ends)}` : ''}`}${out && html` · <strong>${out}</strong>`}${codeOf(lend)}</span>`;
 };
 
 // What a set of pages and ports says once: raw admission lets in members alone (door/udp.rs `admitted`).
@@ -444,16 +427,14 @@ function Mine({ lend: { name, mine, holds }, shut, state, doing, send }) {
   `;
 }
 
-// How many people at once, on a lend's page: a companion's is its main's, so not shown (GIVE §6.1 #2).
+// How many people at once, on a lend's page: only drawn for standalone/main lends (GIVE §6.1 #2).
 /** @param {{ lend: Lend, state: State, doing: { state: string }, send: (message: Message) => void }} props */
 function HowMany({ lend, state, doing, send }) {
-  if (lend.part_of) return null;
   const value = state.many ?? String(lend.limit ?? '');
-  const everyone = { type: 'change', to: { limit: null } };
   return html`
     <${Field} words="How many people at once: " value=${value} attrs=${{ type: 'number', min: 1 }} send=${send} />
     <${Act} words="Let in this many" doing=${doing} on=${{ type: 'many', value }} send=${send} />
-    ${(lend.limit ?? 0) > 0 && html`<${Act} words="Let everyone in" doing=${doing} on=${everyone} send=${send} />`}
+    ${(lend.limit ?? 0) > 0 && html`<${Act} words="Let everyone in" doing=${doing} on=${{ type: 'change', to: { limit: null } }} send=${send} />`}
   `;
 }
 
@@ -511,15 +492,16 @@ function GoesWith({ lend, can, state, doing, send }) {
 
 // What a change the node asked about first says (home.rs `change`): its
 // words, its yes, and Cancel: Pause sharing for a limit, for a bundle the one it joins or Unbundle.
-/** @param {{ state: State, doing: { state: string }, send: (message: Message) => void }} props */
-function Asking({ state: { asking }, doing, send }) {
+/** @param {{ state: State, doing: { state: string }, send: (message: Message) => void, bundle?: boolean }} props */
+function Asking({ state: { asking }, doing, send, bundle = false }) {
   if (!asking) return null;
-  const pause = { type: 'pause', to: asking.to };
-  const set = typeof asking.to === 'object' && 'with' in asking.to ? asking.to.with : undefined;
+  const to = asking.to;
+  const set = typeof to === 'object' && 'with' in to ? to.with : undefined;
+  if ((set !== undefined) !== bundle) return null;
   const yes =
     set === undefined ? 'Pause sharing' : `Yes, ${set ? `bundle with ${set}` : 'unbundle'}`;
   return html`<p>${asking.words}</p>
-    <${Act} words=${yes} doing=${doing} on=${pause} send=${send} />
+    <${Act} words=${yes} doing=${doing} on=${{ type: 'pause', to }} send=${send} />
     <${Act} words="Cancel" doing=${doing} on=${{ type: 'changed', why: 'not paused' }} send=${send} />`;
 }
 
@@ -541,14 +523,17 @@ const useChange = (lend, home) => {
   return { state, send, doing: { state: state.at.change === 'changing' ? 'busy' : 'idle' } };
 };
 
+// Whether the lend waits on its lender: an account or key for apps to make, or what answers on its port to approve.
+/** @param {Lend} lend @param {AppsAccount} [account] */
+export const undone = (lend, account) =>
+  (account !== undefined && !account.kept) || Boolean(lend.held);
+
 /** @param {Pick<LentProps, 'l' | 'account' | 'groups' | 'home' | 'run' | 'runs' | 'going'>} props */
 export function Lent({ l: lend, account, groups, home, run, runs, going = [] }) {
   const { state, send, doing } = useChange(lend, home);
   // Not running: svrngs's Start of it here, where svrngs runs it.
   const start = run?.presses.find(([press]) => press === 'start');
-  // Needs you where the lend waits on its lender: an account or key for apps to make, or what answers on its port to approve.
-  const undone = (account !== undefined && !account.kept) || Boolean(lend.held);
-  const words = undone ? 'Needs you' : 'Configure';
+  const words = undone(lend, account) ? 'Needs you' : 'Configure';
   return html`
     <li>
       ${line(lend, groups)}
@@ -602,20 +587,20 @@ export function LendPage(props) {
   const { l: lend, signs, account, headers, groups, home, run, runs, me, can = [] } = props;
   const edit = useChange(lend, home);
   const { state, send, doing } = edit;
-  // What two of the page's acts send, named so each act is one line.
-  const [sign, audience] = [{ type: 'sign' }, { type: 'audience' }];
+  const shut = why(lend);
+  const { each } = usedBy(lend);
   const signIn = signs
     ? html`Sign-in credentials created; app setup still required. Follow the app’s OpenID Connect setup guide, then test sign-in through your group’s app list. <a href="https://github.com/alexsbryan/svrngs/tree/main/apps">App setup guides</a>. `
-    : html`<${Act} words="Sign people in with svrngs" doing=${doing} on=${sign} send=${send} />`;
+    : html`<${Act} words="Sign people in with svrngs" doing=${doing} on=${{ type: 'sign' }} send=${send} />`;
   return html`
     <h1 aria-live="polite">${line(lend, groups)}</h1>
     ${!lend.part_of && appearance(lend, edit)}
     ${
       lend.part_of
         ? html`<p>Bundled with ${lend.part_of}, which decides who can open it and how many at once.</p>`
-        : html`<${Mine} lend=${lend} shut=${why(lend)} ...${edit} />`
+        : html`<${Mine} lend=${lend} shut=${shut} ...${edit} />`
     }
-    <p hidden=${!why(lend)}>${why(lend)}</p>
+    <p hidden=${!shut}>${shut}</p>
     <${Keep} lend=${lend} doing=${doing} send=${send} />
     <div class="parts">
       ${
@@ -623,14 +608,18 @@ export function LendPage(props) {
         html`<div>
           <h3>Who can open it</h3>
           <${GroupChoice} groups=${groups} ticked=${state.groups} waiting=${doing.state === 'busy'} send=${send} />
-          <${Act} words="Save who can open this" doing=${doing} on=${audience} send=${send} />
+          <${Act} words="Save who can open this" doing=${doing} on=${{ type: 'audience' }} send=${send} />
           <${Programs} lend=${lend} doing=${doing} send=${send} />
-          <${Ends} lend=${lend} ...${edit} />
-          <${Allowances} lend=${lend} ...${edit} />
-          ${usedBy(lend).each !== '' && html`<p>${usedBy(lend).each}</p>`}
-          <${Conditions} lend=${lend} ...${edit} />
           ${(lend.measured?.requests ?? []).map((ask) => html`<${HouseAsks} ask=${ask} groups=${groups} />`)}
           <${Unbound} lend=${lend} groups=${groups} />
+        </div><div>
+          <h3>Limits</h3>
+          <${HowMany} lend=${lend} ...${edit} />
+          <${Asking} ...${edit} />
+          <${Ends} lend=${lend} ...${edit} />
+          <${Allowances} lend=${lend} ...${edit} />
+          ${each !== '' && html`<p>${each}</p>`}
+          <${Conditions} lend=${lend} ...${edit} />
         </div>`
       }
       <${Borrowing} lend=${lend} groups=${groups} ...${edit} />
@@ -639,12 +628,21 @@ export function LendPage(props) {
     <${Apps} name=${lend.name} account=${account} ...${edit} />
     <details>
       <summary>More settings</summary>
-      <${HowMany} lend=${lend} ...${edit} />
       <${GoesWith} lend=${lend} can=${can} ...${edit} />
-      <${Asking} ...${edit} />
+      <${Asking} ...${edit} bundle=${true} />
       <${Headers} name=${lend.name} kept=${headers} ...${edit} />
       ${signIn}
-      ${state.shown && html`<${SigningOn} c=${state.shown} />`}
+      ${
+        // What a lend's app form is filled with, the one time its lender turns
+        // signing people in with svrngs on: the issuer, the client and its secret,
+        // and the deviations in their words. The secret is shown here once and
+        // nowhere else, never in a request, a link or a trace line
+        // (SIGN_IN_WITH_SVRNGS §5 "Turning it on"): a read again keeps its row, so
+        // keeps it shown, and a load of the page, which reads none, shows it no
+        // more.
+        state.shown &&
+        html`<p>Sign-in credentials created; app setup still required. Follow the app’s OpenID Connect setup guide: install any required OpenID Connect plugin, then configure it with issuer <code>${state.shown.issuer}</code>, client id <code>${state.shown.client_id}</code>, client secret <code>${state.shown.client_secret}</code>. Reach the issuer from the app server on this computer, not the computer of the person opening the app; a container has its own loopback. Test sign-in through the group’s app list after setup. <a href="https://github.com/alexsbryan/svrngs/tree/main/apps">App setup guides</a>. ${state.shown.deviations} Copy the secret now: it is not shown again. </p>`
+      }
     </details>
     <${Act} words="Stop lending" doing=${doing} on=${{ type: 'change', to: 'stop' }} send=${send} />
     ${state.said}

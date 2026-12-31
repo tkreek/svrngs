@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // A group's links in its section, once the group's people are read
 // (group-link.js LINK): Invite people, the invitation shown three ways
-// (`PublicationControls`), who asks to join by an ended one (`Asks`), then a button for each other link it makes, a
+// (`PublicationControls`), then a button for each other link it makes, a
 // guest's behind Have a guest, and below them the last link made
 // (`LinkSaid`), or why it was not, or that a device link ends the
 // invitation. The machine is the group's own (ui/view.js `useMachine`),
@@ -20,38 +20,34 @@ import { get, post } from './routes.js?v=__VERSION__';
 // Field holds them, and its words.
 const VISITS = [48, 24, 6].map((hours) => [hours * 3600, `${hours} hours`]);
 
-/** @param {State} state */
-function publicationAction(state) {
-  if (state.at.publication === 'refused') return { action: 'read', words: 'Retry reading joining' };
-  switch (state.publication?.state) {
-    case 'closing':
-      return { action: 'close', words: 'Retry closing' };
-    case 'pending':
-      return { action: 'publish', words: 'Retry the short address' };
-    case undefined:
-    case 'open':
-    case 'closed':
-    case 'ended':
-      return { action: 'publish', words: 'Invite people' };
-  }
-}
+/** @type {Partial<Record<Publication['state'], { action: 'publish' | 'close', words: string }>>} */
+const PUB_ACTION = {
+  closing: { action: 'close', words: 'Retry closing' },
+  pending: { action: 'publish', words: 'Retry the short address' },
+};
 
-/** @param {Publication | null | undefined} receipt */
-function publicationInfo(receipt) {
-  switch (receipt?.state) {
-    case 'open':
-    case 'pending':
-      return html`<p>Ends ${new Date(receipt.until * 1000).toLocaleString()}. Keep this computer on and awake until everyone’s in.${receipt.state === 'pending' && ' The short address isn’t ready: the service that makes it didn’t answer. Retry it in a minute from this computer.'}</p>`;
-    case 'closed':
-      return html`<p tabindex="-1">Joining is closed</p>`;
-    case 'ended':
-      return html`<p tabindex="-1">This invitation ended. Everyone already in stays.</p>`;
-    case 'closing':
-      return html`<p tabindex="-1">Closing isn’t confirmed: the service that holds the short address didn’t answer, so people can still join. Retry in a minute from this computer.</p>`;
-    case undefined:
-      return null;
-  }
-}
+/** @param {State} state */
+const publicationAction = (state) =>
+  state.at.publication === 'refused'
+    ? { action: 'read', words: 'Retry reading joining' }
+    : ((state.publication && PUB_ACTION[state.publication.state]) ?? {
+        action: 'publish',
+        words: 'Invite people',
+      });
+
+/** @type {Partial<Record<Publication['state'], string>>} */
+const PUB_CLOSED = {
+  closed: 'Joining is closed',
+  ended: 'This invitation ended. Everyone already in stays.',
+  closing:
+    'Closing isn’t confirmed: the service that holds the short address didn’t answer, so people can still join. Retry in a minute from this computer.',
+};
+
+/** @param {Publication} receipt */
+const publicationInfo = (receipt) =>
+  admits(receipt)
+    ? html`<p>Ends ${new Date(receipt.until * 1000).toLocaleString()}. Keep this computer on and awake until everyone’s in.${receipt.state === 'pending' && ' The short address isn’t ready: the service that makes it didn’t answer. Retry it in a minute from this computer.'}</p>`
+    : html`<p tabindex="-1">${PUB_CLOSED[receipt.state]}</p>`;
 
 // The invitation, three ways (publication.rs `shown`): its link, for a
 // chat; its short address, large, to read aloud; and the link's QR code,
@@ -82,7 +78,7 @@ function PublicationControls({ state, send, doing }) {
   }, [receipt, state.publicationWhy]);
   return html`<div class="publication" aria-live="polite" ref=${part}>
     ${receipt && ways(receipt)}
-    ${publicationInfo(receipt)}
+    ${receipt && publicationInfo(receipt)}
     ${state.publicationWhy && !['pending', 'closing'].includes(phase) && html`<p tabindex="-1">${state.publicationWhy}</p>`}
     <p>
       ${(phase !== 'open' || state.at.publication === 'refused') && html`<${Act} words=${words} doing=${doing} on=${{ type: 'publication', action }} send=${send} />`}
@@ -213,7 +209,6 @@ function Links({ g: group }) {
       : state.shown && html`<${LinkSaid} shown=${state.shown} name=${name} />`;
   return html`
     <${PublicationControls} state=${state} send=${send} doing=${doing} />
-    <${Asks} group=${group} />
     ${state.publication?.state && html`<${Asking} />`}
     <p>
       <${Act} words="Add your phone or another computer" on=${{ type: 'make', device: true }} send=${send} />
@@ -223,12 +218,10 @@ function Links({ g: group }) {
   `;
 }
 
-/** @param {PlaceProps} props */
-function LinksPlace({ g: group, s: state }) {
-  // Its people read, as the group's section reads them (group.js `GroupRead`).
-  if (!state.people) return false;
-  return html`<${Links} g=${group} />`;
-}
-
-/** @type {{ links: (props: PlaceProps) => Drawn }} */
-export const view = { links: LinksPlace };
+// Its people read, as the group's section reads them (group.js `GroupRead`).
+// Who asks to join waits for a yes, so it is a place of its own, above the group's tabs and on Home.
+/** @type {{ links: (props: PlaceProps) => Drawn, asks: (props: PlaceProps) => Drawn }} */
+export const view = {
+  links: ({ g: group, s: state }) => Boolean(state.people) && html`<${Links} g=${group} />`,
+  asks: ({ g: group, s: state }) => Boolean(state.people) && html`<${Asks} group=${group} />`,
+};

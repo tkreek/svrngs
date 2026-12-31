@@ -212,8 +212,7 @@ async fn house_rules(engine: Engine) {
         &mut browsers,
         "bo",
         json!([
-            { "goto": bo.group_page(&elm) },
-            { "summary": "Manage this group" },
+            { "goto": bo.group_tab(&elm, "manage") },
             { "wait": "Leave Elm" },
             { "click": "Leave Elm", "until": r"You left Elm\." },
         ]),

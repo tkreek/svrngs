@@ -30,7 +30,7 @@ svrngs share 34197 --udp --program factorio --name factorio --group <group>
 
 For any other game, use its port and whichever of the two it speaks.
 
-Or from the home page: under **Share**, press **Find apps here**. A
+Or from the home page: press **Share from this computer**, then **Find apps here**. A
 game's UDP port shows as *UDP port 34197*; a TCP one svrngs doesn't know
 asks **What is it?**, a page or a port. Give it a name and the program,
 tick who can open it, then press **Review** and **Yes, lend it**.
@@ -117,8 +117,8 @@ computer can keep it can pick it up.
 - [Podman](https://podman.io/docs/installation), free, which runs the game
   in a container. Give's page links to it as **Get Podman**.
 - **Allow your groups to run apps on this computer** switched on, on its home page, under
-  **What you lend**. The home page then lists Give under what changed in
-  each group: press **Open the new version** to say yes to Give's games.
+  **Settings**. The home page then says under **Needs you** that Give has a
+  new version in each group: open it and press **Open the new version** to say yes to Give's games.
   It asks again whenever they change, and keeps nothing new before you
   say yes.
 - For Factorio on a Mac with Apple silicon, Rosetta turned on in Podman

@@ -1784,7 +1784,7 @@ first, then who is in it (the operator, 2026-10-26: Money found first):
   `Person`, `leaving.js`; `ui/door.js` draws the
   name alone unless a page gives it `about`, so the phone's page and the
   screen are as they were). The group on a screen is under
-  **Manage this group**.
+  **Manage**.
 
   The index is built for someone who cannot see where a thing sits, too.
   Each grid is a list named by its caption, and each way in, a link, a
@@ -1798,7 +1798,7 @@ first, then who is in it (the operator, 2026-10-26: Money found first):
   focus as it opens, ends with a **Close** of the browser's own
   (`popovertargetaction="hide"`), and the browser gives the focus back to
   its button as it closes. Cells are read and tabbed in the order they are drawn. A
-  group's page and This computer each have one first heading, an h1, where
+  group's page, This computer, Settings and joining each have one first heading, an h1, where
   the page's own is hidden, and their headings step from it. "did not
   answer" is in the page's ink, with a dashed border, the system's gray on
   white being 3.9 to 1; text follows the size the person set in their
@@ -1876,49 +1876,62 @@ each line is whole in itself, naming its event and its lend or label,
 so `grep jellyfin ~/.svrngs/events.jsonl` finds a lend's story, a
 friend's by its name or label too.
 
-At `/` people choose a group, then open what others share or offer something
-of their own. **This computer** is the place to manage what runs here across
-groups. **Settings** holds the machine’s network, security and app hosting controls. Each
-group is linked by its stable id, with maker and joining date still saying
-which namesake it is. Ordinary links, Back and refresh keep the selected
-destination; a join, a make or a leave lands on the overview, and Stop
+At `/`, **Home**, people open what their groups share or offer something of
+their own. It has the heading, the one privacy line, who the person is
+where that is one name in every group, and **Share from this computer**.
+Then **Needs you**, only when something does: a version to review, a
+hand-on of removals to accept, a file changed in two places, a lend waiting
+on its lender, each with a link to where it is settled
+(`home/page/what-you-lend.js` `Needs`, `home/page/grouped.js` `WAITS`).
+Then each group's apps under its name, as its own page lists them, and who
+asks to join it, so the common act, opening an app, is one press from `/`.
+Opening a group used to come first, and every place in it was on one page
+(2026-12-31: the ask was that the page be easier to find one's way in, with
+no build step).
+
+A menu is on every page: **Home**, the groups, **Join or make a group**,
+**This computer** and **Settings** (`home/page/grouped.js` `Navigation`). It
+stands at the left of a wide window and is two rows across the top of a
+narrow one, its groups scrolling sideways. The page it is on is marked for
+sight and for a screen reader (`aria-current`). Beside each group is one line from what its
+section last read: how many are on now, how many apps are shared, and
+versions to review; nothing before that read, and "cannot read" when a read
+failed, never an older count (`Live`). Who the person is there is said only
+where it differs or cannot be read. **This computer** is the place to manage
+what runs here across groups. **Settings** holds the machine’s network,
+security and app hosting controls. A page under one of these, a lend's,
+sharing, making a group, has a breadcrumb back to it (`trail`).
+
+Each group is linked by its stable id, with maker and joining date still
+saying which namesake it is, in the menu and on Home. Ordinary links, Back and refresh keep the
+selected destination; a join, a make or a leave lands on Home, and Stop
 lending on a lend's page lands on **This computer**, each saying once what
 was done, and the address with it, replaced in place, not added
-(`home.js`), so refresh keeps that too. No browser preference or membership is changed. The overview is
-the heading, the one privacy line, the group cards and one row of actions:
-Join a group, Make a group, Open a link and Groups you left. In no group
-yet, the overview leads with what a newcomer came to do: joining from the
-link someone sent them, then making a group, the destinations after them
-(`home/page/grouped.js` `newcomer`; the operator, 2026-10-26: a first look
-starts at the link's box). Who the person
-is in their groups is said once above the cards when it is the same in
-every one, and on a card only where it differs or cannot be read
-(`home/page/grouped.js` `GroupLinks`). A card says, from what the group's
-hidden section last read, one line: how many are on now, how many apps are shared, and
-versions to review; nothing before that read, and "cannot read" when a read
-failed, never an older count (`home/page/grouped.js` `Live`). Every other page's
-navigation links **All your groups**, **Share**, **This computer** and **Settings**,
-and under them a breadcrumb says which root the page is under and the
-page's own name, the root a link back (`home/page/grouped.js` `trail`); a
-group's own banner is its page's heading. The first layout, **A**, the groups on one
+(`home.js`), so refresh keeps that too. No browser preference or membership
+is changed. In no group yet, Home leads with what a newcomer came to do:
+joining from the link someone sent them, then making a group, the menu
+after them (`newcomer`; the operator, 2026-10-26: a first look
+starts at the link's box). The first layout, **A**, the groups on one
 page, went on 2026-12-04 (the operator); an old `/?ui=a` or `/?ui=b`
-bookmark opens this one (`home/page/home-reading.js` `first`,
-`home/page/grouped.js`).
+bookmark opens this one (`home/page/home-reading.js` `first`).
 
-A group keeps its name, maker and any version notices above two lists.
-Its card, heading and return link share one of six colours from the stable
+A group's page is its banner, what needs the person there, who asks to
+join, then a tab at a time (`TABS`, `GroupPlaces`): **Apps**, what people
+can open and who provides it; **People**, the whole group, who answered and
+who is visiting; **Files**, which opens the group's folder in the file
+manager, each folder with its own name and **Folder location** disclosing
+the path (`home/page/group-folder.js`); **Manage**, the presentation screen,
+handover and leave; and **Invite**, drawn as a press: inviting, linking a
+device and having a guest. Each tab is a link with an address
+(`/?group=<id>&tab=people`), so Back, refresh and a bookmark keep it, and a
+person's shared app links to its place under Apps. What waits on the person
+is never behind a tab alone. The other tabs stay mounted, hidden.
+
+A group's menu line, heading and return link share one of six colours from the stable
 id. Colour helps recognition. The id in the link determines the group,
-including for namesakes. The same grid holds group cards and app links.
-Each place chooses a minimum width. Text wraps inside that width, and the
-app's Address button reserves its own space. Lists that share a caption
+including for namesakes. App links share one grid. Text wraps inside its
+cells, and the app's Address button reserves its own space. Lists that share a caption
 use tighter spacing. A port and its Connect button wrap independently.
-**Shared apps** names what people can open and who provides it. **People**
-shows the whole group and who answered. The lists sit side by side when
-there is room. On narrow screens a link skips the apps to People. Visiting,
-inviting, linking a device and **Manage this group** (presentation screen,
-handover and leave) stay with People. **Shared files** opens this group's
-folder in the file manager. Each folder has its own name and **Folder
-location** discloses the path (`home/page/group-folder.js`).
 
 **Share from this computer** opens with a paste field. A visit starts no scan.
 An HTTP address on localhost or 127.0.0.1 with an explicit port selects
@@ -1950,11 +1963,11 @@ shared files. Examples, what is already there, how to change one and the
 result of bringing one stay together (`home/page/grouped.js` `GroupPlaces`,
 `home/ui/shelf.js`, `docs/guide/examples.md`).
 
-**This computer** lists local programs and borrowed links. **Share an app**
-opens the same Share page as the navigation. A managed program’s **Lend**
+**This computer** lists the programs this computer lends and runs. **Share an app**
+opens the same Share page as Home's **Share from this computer**. A managed program’s **Lend**
 looks up only its known port. Discovery offers UDP as a port and asks
 whether an unfamiliar TCP service is a page or a port (`running-here.js`
-`Found`). **What you lend** shows each lend’s name, Closed or Not running where
+`Found`). Each lend’s line shows its name, Closed or Not running where
 friends can't open it, a group badge for each group it is lent to and
 how many use it now, svrngs's Start of it where it is stopped and svrngs
 runs it, then **Configure**, a link to the lend's own page, which reads
@@ -1981,10 +1994,12 @@ An older page can show the original alone. Clear the display name before
 downgrading the lender to a version whose `Terms` rejects the field.
 
 A lend bundled with another (GIVE §6.1) says so there, in place of
-who can open it and how many at once, with Unbundle under More
+who can open it and its **Limits** (how many at once, until when, how much
+each), with Unbundle under More
 settings; a lend alone has Bundle with there, and each says what changes
 before its yes (`GoesWith`). **What you can use** keeps the links you borrowed
-(`home/page/join-form.js` `Using`). Group apps open through All your groups.
+(`home/page/join-form.js` `Using`). Group apps open from Home and from
+their group's Apps.
 
 **Settings** holds the permission for groups’ apps to run here
 (`running-here.js` `LendHere`), even after the last group leaves.
@@ -1998,7 +2013,8 @@ Remove access, and your devices; it opens for a version to review and
 when a Remove access's answer comes back (`home/page/acting.js`). That
 every app you open sees your name is said once, in `docs/guide/apps.md`,
 not on the page. Then the page's address. Joining, making a group, opening a link and groups left
-each have a destination from the overview. How this computer reaches a
+are one destination,
+**Join or make a group**, and each still has an address of its own. How this computer reaches a
 group the public way is said after the group's controls, under
 **Connection details**, closed at first (`home/page/group.js`);
 a group that cannot be read is said under its heading, where it stops the
@@ -2009,7 +2025,7 @@ A group's available app versions get a factual review link beside that
 workspace; current versions keep running until the existing yes. Review
 opens **Settings** with **Security** and its changes expanded,
 labelled by group. A focused native welcome offers **Continue to
-<group>** as well as **All your groups**; management and
+<group>** as well as **Home**; management and
 terminal instructions are absent from the welcome. The phone page is unchanged.
 The navigation proof is `web/tests/grouped.mjs`, run by
 `browser/grouped.rs`.
@@ -2024,8 +2040,8 @@ On the home page a person can:
   someone or to add their phone or another computer;
 - open the group's folder in the computer's file browser, **Open shared
   files in Finder** (docs/APP_ACCESS_AND_STOP.md A2);
-- once in a group, lend what runs on their computer, under "What you lend": only when
-  they press "Lend an app", never as the
+- once in a group, lend what runs on their computer, under "Share from this computer": only when
+  they press "Find apps here", never as the
   page loads, since a look is seconds of the computer's work: every port
   from 1024 to 49151 that answers on 127.0.0.1, less svrngs's own, what it
   lends already and what signs people in to a lend. A kind the
@@ -2065,7 +2081,7 @@ On the home page a person can:
 - say yes to an app, or stop it;
 - show a group on a screen — a TV, a spare laptop, a projector — at
   `/?screen=<its id>`, opened in a tab of its own from "Show <group> on a
-  screen" at the group's foot: its door alone, big, each person's lends in their window, read
+  screen" under the group's Manage: its door alone, big, each person's lends in their window, read
   again a second after each read began, since back to back a 25-computer
   group's founder spent 180% of a core
   (svrn-docs `rings/demo/runs/twentyfive/2026-10-17/README.md`); and beside it who joined
@@ -2343,7 +2359,7 @@ stable id once and draws a focused **Welcome to <group>**, the node's actual
 folder paths and existing **Open shared files** controls, including nondefault
 destinations. It explains how files reach the group and suggests a first hello;
 the host's optional `WELCOME.txt` stays ordinary group content, never presumed
-present. Other groups and management controls wait behind **All your groups**,
+present. Other groups and management controls wait behind **Home**,
 an ordinary navigation to `/` that clears the arrival destination. Refresh
 preserves that choice, and subsequent group reads cannot reenter the welcome.
 Loading, unread groups, an unavailable target and unknown/absent folders say
@@ -2808,7 +2824,7 @@ Seven calls:
    (`Paced`, below) leaves every change on the disk and sends the folder's
    changes as one act when the hour allows; nothing is queued in the
    record. The folder's row on the home page says which (`waits` in
-   `/v1/groups`), and This computer says when it writes there again
+   `/v1/groups`), and Settings says when it writes there again
    (`paced`); Give skips a copy while paced. Emptying a folder leaves its
    directory, so it syncs as deletes. Every path with several versions is listed on the
    home page (`conflicts` in `/v1/groups`), whatever the file's type, with

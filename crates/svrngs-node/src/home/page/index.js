@@ -11,7 +11,7 @@
 // differs. Then, in one line, the computers whose lends are not listed,
 // said by why, so what a computer lends is never stale and never nobody's.
 import { findApps } from '../ui/door.js?v=__VERSION__';
-import { html } from '../ui/view.js?v=__VERSION__';
+import { html, useEffect, useState } from '../ui/view.js?v=__VERSION__';
 import { called, computers, lentBy, main, may, named, once } from '../question.js?v=__VERSION__';
 import { LendName } from './lend-name.js?v=__VERSION__';
 import { PLAYS } from './play.js?v=__VERSION__';
@@ -85,8 +85,14 @@ function Grid({ caption, lent, by, matches, ...props }) {
 }
 
 /** @param {PlaceProps} props */
-function Index({ g: group, s: state, me, find }) {
+function Index({ g: group, s: state, me }) {
   const { lends } = state;
+  const find = useState(/** @type {import('../ui/door.js?v=__VERSION__').Query} */ (''));
+  // A person's popover links here from another tab, before the apps are read: gone to once they are drawn.
+  useEffect(() => {
+    const to = location.hash;
+    if (lends && to.startsWith(`#at-${group.id}-`)) location.replace(to);
+  }, [Boolean(lends)]);
   if (!lends)
     return html`<div class="index"><p>Asking each computer in the group what it lends…</p></div>`;
   const people = state.people?.people ?? [];

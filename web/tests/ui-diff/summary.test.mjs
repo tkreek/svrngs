@@ -65,12 +65,9 @@ test('summary.md tables each view before and after, and names each regression', 
   };
   const { markdown, json } = summarize({ scale: 'house', before, after });
   assert.match(markdown, /Before: `abc1234 a \\\| piped subject`/);
-  assert.match(
-    markdown,
-    /\| All your groups \| 100 → 90 \(-10\) \| 40 → 40 \| 1\.5 → 1\.5 \| 12 → 12 \|/,
-  );
-  assert.match(markdown, /\| Join a group \| 2 → 2 \| 0 → 0 \| 1 → 1 \| 3 → 4 \(\+1\) \|/);
-  assert.match(markdown, /given less in 9 places/);
+  assert.match(markdown, /\| Home \| 100 → 90 \(-10\) \| 40 → 40 \| 1\.5 → 1\.5 \| 12 → 12 \|/);
+  assert.match(markdown, /\| Join or make a group \| 2 → 2 \| 0 → 0 \| 1 → 1 \| 3 → 4 \(\+1\) \|/);
+  assert.match(markdown, /given less in 12 places/);
   assert.match(markdown, /- Make a group: controls under 24 px, 3 → 4/);
   assert.equal(json.regressions.length, Object.keys(VIEWS).length);
   assert.equal(json.a11y.under24px, 'controls under 24 px');

@@ -284,7 +284,7 @@ async fn only_itself(State(at): State<Asking>, mut req: Request, next: Next) -> 
     (HEADS, answer).into_response()
 }
 
-/// `POST /connection`, "Check the connection": this computer's fallback asked now, a round fired, and This computer's
+/// `POST /connection`, "Check the connection": this computer's fallback asked now, a round fired, and Settings'
 /// address saying what happened.
 async fn connection(State(at): State<Asking>) -> Redirect {
     let said = at.host.check_now().await;

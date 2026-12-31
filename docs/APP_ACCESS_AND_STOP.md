@@ -43,7 +43,7 @@ Keep the existing name/owner rules; this does not add title metadata or
 rename people's services. Raw ports retain their existing Play action.
 
 **A2. Files are a distinct, secondary destination.** The group workspace
-has **Shared apps** followed by **Shared files**, rather than one heading
+has **Shared apps** and **Shared files** on tabs of their own, rather than one heading
 "Shared apps and folder". The files action says **Open shared files in
 Finder** on macOS, **Open shared files in your file manager** elsewhere.
 For multiple folders, identify each separately; retain the existing folder

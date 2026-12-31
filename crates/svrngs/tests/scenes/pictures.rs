@@ -118,7 +118,7 @@ macro_rules! picture {
 }
 
 picture!(
-    /// docs/pictures/home/this-computer.gif: Lin's lends, the rest of This computer, and a lend's own page.
+    /// docs/pictures/home/this-computer.gif: Lin's lends under This computer, and a lend's own page.
     this_computer
 );
 async fn this_computer(engine: Engine) {
@@ -159,7 +159,7 @@ async fn this_computer(engine: Engine) {
             { "goto": computer(&lin) },
             { "wait": open_line("menu", &[HOUSE, TRIP]), "within": 60_000 },
             { "wait": exact("notes · Not running"), "within": 60_000 },
-            { "shot": "computer-lends", "say": "Lin’s home page, This computer. What you lend: menu, lent to House and Trip, and notes, whose program isn’t running. She can share another app here.", "at": "#lent" },
+            { "shot": "computer-lends", "say": "Lin’s home page, This computer: menu, lent to House and Trip, and notes, whose program isn’t running. She can share another app here.", "at": "#lent" },
             { "goto": lend_page(&lin, "menu") },
             { "wait": "Who can open it", "within": 60_000 },
             { "shot": "computer-lend", "say": "Configure opens menu’s own page: who can open it, lending it by a link, More settings and Stop lending." },
@@ -1237,7 +1237,7 @@ async fn conflict(engine: Engine) {
         &mut browsers,
         "lin",
         json!([
-            { "poll": lin.group_page(&house), "re": exact(two), "within": 120_000, "every": 3_000 },
+            { "poll": lin.group_tab(&house, "files"), "re": exact(two), "within": 120_000, "every": 3_000 },
             { "shot": "conflict-versions", "say": "The same note was edited on two computers before they caught up. Lin’s home page lists it under House’s folder, with Keep this one beside each version, and Keep both.", "at": "fieldset" },
             { "click": "Keep both", "until": format!("^(?![\\s\\S]*{})", exact(two)), "within": 60_000 },
         ]),
@@ -1258,7 +1258,7 @@ async fn conflict(engine: Engine) {
         json!([
             { "goto": terminal(&said) },
             { "shot": "conflict-both", "say": "Keep both keeps each version as a file of its own, on every computer." },
-            { "goto": lin.group_page(&house) },
+            { "goto": lin.group_tab(&house, "files") },
             { "unfold": stop },
             { "shot": "conflict-stop", "say": "Later Lin takes this computer out with Stop sharing. Nothing is deleted anywhere, and the other computer keeps syncing.", "at": stop },
             { "click": "Stop sharing on this computer", "until": "^(?![\\s\\S]*Stop sharing on this computer)", "within": 60_000 },

@@ -153,7 +153,7 @@ const done = (query) => DONE.find((said) => said in query) ?? 'none';
 // until they are: "You made Trip." over the groups as they were looked
 // done before the new one was there. A write that says what it did gives
 // the address that says it (`q`, `?left=Trip`), and the page is as that
-// address opens it (`first`), with no reload: All your groups, not the
+// address opens it (`first`), with no reload: Home, not the
 // group just left (`?group=`).
 /**
  * @param {State} state

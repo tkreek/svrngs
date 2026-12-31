@@ -803,7 +803,7 @@ route of its own. On the home page, Code beside your lend opens it.
 | fault | the folder moved, or was replaced by another; stop showing it, then show it again |
 
 To stop, press Stop showing the code on the lend's page, or share it again
-at a terminal and type `stop`. Unsharing the lend stops it too. Its line in
+at a terminal and type `stop`. Unsharing the lend stops it too. Its line under
 What you lend ends `· code shown` while it is shown.
 
 ### Devices

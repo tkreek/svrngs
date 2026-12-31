@@ -6,13 +6,16 @@
 // The views compare.mjs puts side by side, by the name harness.mjs gives
 // each picture, with what each shows.
 export const VIEWS = {
-  '1-overview': 'All your groups',
-  '2-group1-closed': 'The largest group, folds closed',
+  '1-overview': 'Home',
+  '2-group1-closed': 'The largest group’s apps, folds closed',
   '2-group1-open': 'The same group, every fold open',
-  '2-group2-closed': 'A second group, folds closed',
+  '2-group2-closed': 'A second group’s apps, folds closed',
+  '2-group1-people': 'The same group’s people',
+  '2-group1-invite': 'The same group’s invitations',
+  '2-group1-manage': 'The same group’s Manage tab',
   '3-computer-closed': 'This computer, folds closed',
   '3-computer-open': 'This computer, every fold open',
-  '4-join': 'Join a group',
+  '4-join': 'Join or make a group',
   '4-make': 'Make a group',
   '4-open': 'Open a link',
 };

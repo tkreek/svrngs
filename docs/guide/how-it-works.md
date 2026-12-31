@@ -34,7 +34,7 @@ On a computer, it shows the one line that installs svrngs and joins you.
 
 Anything that answers at an address on your computer can be lent:
 Jellyfin at `http://localhost:8096`, llama-server, Navidrome, a game
-server. On the home page, Sam chooses **Share**, pastes `http://localhost:8096`,
+server. On the home page, Sam presses **Share from this computer**, pastes `http://localhost:8096`,
 ticks Lab, reviews the offer and presses **Yes, lend it**. Or, in a terminal:
 
 ```

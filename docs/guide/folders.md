@@ -91,7 +91,8 @@ Neither edit is lost: one keeps the name `setlist.txt`, and the other is
 kept beside it as `setlist (conflict Cy).txt`, named after whoever wrote
 it. Every computer ends up with the same two files.
 
-Your home page lists each one under the group's folder, whatever kind of
+Your home page says so under **Needs you**, and the group's **Files** lists
+each one, whatever kind of
 file it is, such as "setlist.txt changed on two computers". Some apps never
 open a renamed copy, such as a `board (conflict Cy).json` beside a
 `board.json`, so choose there:
@@ -136,7 +137,7 @@ when it starts and sends them then.
 
 ## Stop sharing a folder
 
-On your home page, under the folder, open **Stop sharing** and press
+On your home page, open the group's **Files**, then **Stop sharing**, and press
 **Stop sharing on this computer**. Or type:
 
 ```

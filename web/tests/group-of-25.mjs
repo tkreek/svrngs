@@ -1,6 +1,6 @@
 // The browser half of the home page on a group of 25
 // (crates/svrngs-node/tests/browser/group_of_25.rs): one group's page,
-// `/?group=<id>`, as a person now has it, opened at `args.at`.
+// `/?group=<id>&tab=people`, as a person now has it, opened at `args.at`.
 // No event is sent to the page but where `go` says.
 //
 //   node web/tests/group-of-25.mjs '{"engine": "chromium", "at": "<url>",

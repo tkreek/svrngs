@@ -9,22 +9,16 @@
 import { html, useEffect, useMachine, useState } from '../ui/view.js?v=__VERSION__';
 import { Door } from '../ui/door.js?v=__VERSION__';
 import { Pop } from '../ui/parts.js?v=__VERSION__';
+import { address } from './grouped.js?v=__VERSION__';
 import { LEAVE, unasked } from './leaving.js?v=__VERSION__';
 import { computers, joinedSaid, label, personOf, removal } from '../question.js?v=__VERSION__';
-/** @import { Lends, PlaceProps } from './group.js?v=__VERSION__' */
+/** @import { PlaceProps } from './group.js?v=__VERSION__' */
 /** @import { PeopleRow, Removal } from '../question.js?v=__VERSION__' */
-
-/**
- * The lends as the door is given them, by the group's read of them.
- * @param {PlaceProps['s']} state
- * @returns {Lends | null | undefined}
- */
-const judged = (state) => (state.at.lends === 'unread' ? null : state.lends);
 
 /**
  * A person of the door, their name and how they stand as the door says
  * them, and the group, its read and HOME's `dispatch`.
- * @typedef {Pick<PlaceProps, 'g' | 's' | 'me' | 'home' | 'find'> & { p: PeopleRow, name: string, drawn: string, words: string, gone: (words: string) => void }} PersonProps
+ * @typedef {Pick<PlaceProps, 'g' | 's' | 'me' | 'home'> & { p: PeopleRow, name: string, drawn: string, words: string, gone: (words: string) => void }} PersonProps
  */
 
 // A person in the door, pressed: everyone tries to press a person's box. The
@@ -44,7 +38,7 @@ const judged = (state) => (state.at.lends === 'unread' ? null : state.lends);
 // alone (ui/door.js keys a cell by its person, so the next person never
 // takes a popover left open), and the focus goes to People first.
 /** @param {PersonProps} props */
-function Person({ p: person, name, drawn, words, g: group, s: state, me, home, gone, find }) {
+function Person({ p: person, name, drawn, words, g: group, s: state, me, home, gone }) {
   const place = group.name ?? 'this group';
   const [asking, send] = useMachine('LEAVE', LEAVE(home), unasked(place));
   const whose = (/** @type {string} */ key) => personOf(state.people?.people ?? [], key);
@@ -62,11 +56,11 @@ function Person({ p: person, name, drawn, words, g: group, s: state, me, home, g
     }
   }, [asking.at.leave]);
   const said = [name, words].filter(Boolean).join(', ');
-  const at = `#at-${group.id}-`;
-  const reveal = () => find[1]('');
+  // Its way in is under Apps, so the link opens that tab at it (index.js).
+  const at = `${address('groups', group.id)}#at-${group.id}-`;
   const shares = (state.lends?.lent ?? [])
     .filter((lend) => !lend.group && whose(lend.key) === person.person_key)
-    .map((app) => html`<li><a onClick=${reveal} href=${at + label(app)}>${app.name}</a></li>`);
+    .map((app) => html`<li><a href=${at + label(app)}>${app.name}</a></li>`);
   const act = group.keeps ? `Remove ${name}` : `Ask to remove ${name}`;
   const does = group.keeps
     ? `This puts ${name} out of ${place} on every computer and phone of theirs. What they already have stays with them; nothing new reaches them. This page cannot undo it.`
@@ -90,15 +84,16 @@ function Person({ p: person, name, drawn, words, g: group, s: state, me, home, g
 }
 
 /** @param {PlaceProps} props */
-export function People({ g: group, s: state, me, home, find }) {
+export function People({ g: group, s: state, me, home }) {
   // A removal made here, said by the door in the node's words for it
   // (cli.rs `Outcome::Out`): the popover that asked it goes with the cell.
   const [gone, setGone] = useState('');
   if (!state.people) return null;
   /** @type {NonNullable<import('../ui/door.js?v=__VERSION__').DoorProps['about']>} */
   const about = (person, name, drawn, words) =>
-    html`<${Person} p=${person} name=${name ?? person.person} drawn=${drawn} words=${words} g=${group} s=${state} me=${me} home=${home} gone=${setGone} find=${find} />`;
-  return html`<${Door} rows=${state.people.people} lends=${judged(state)} about=${about} me=${me} /><p role="status">${gone}</p>`;
+    html`<${Person} p=${person} name=${name ?? person.person} drawn=${drawn} words=${words} g=${group} s=${state} me=${me} home=${home} gone=${setGone} />`;
+  const lends = state.at.lends === 'unread' ? null : state.lends;
+  return html`<${Door} rows=${state.people.people} lends=${lends} about=${about} me=${me} /><p role="status">${gone}</p>`;
 }
 
 // Who was removed from a group, or asked to be, under its door once its
@@ -111,8 +106,7 @@ export function Removals({ g: group, s: state }) {
   // whose `removed` is `null` draws no place (group.js `below`).
   const removals = /** @type {Removal[]} */ (group.removals);
   if (removals.length === 0) return null;
-  const people = state.people.people;
-  const said = removals.map((gone) => html`<li>${removal(gone, people)}</li>`);
+  const said = removals.map((gone) => html`<li>${removal(gone, state.people?.people)}</li>`);
   // Told to a screen reader as a line arrives: a removal made on this page
   // is said here, its person's popover gone with their cell.
   return html`<ul class="removals" aria-live="polite">${said}</ul>`;

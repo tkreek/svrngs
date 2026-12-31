@@ -31,7 +31,7 @@ such as llama-server.
    **Save**. **Test the model** asks it for one small answer and says
    how long it took. Then search: at that address you are its lender,
    with nothing in between.
-3. Lend it from your home page: on **This computer**, press **Lend apps**,
+3. Lend it from your home page: press **Share from this computer**, then **Find apps here**,
    open the line at `localhost:8091`, fill in **Its name:** `scout` and
    **Which program:** `scout`, tick the group, press **Lend it**, then
    **Yes, lend it**. Or `svrngs share 8091 --name scout --program scout

@@ -8,7 +8,7 @@ if your terminal doesn't find it.
 
 ## Invite people
 
-On your home page, in your group's section, press **Invite people**. The
+On your home page, open your group, press **Invite**, then **Invite people**. The
 page shows one invitation three ways: a link with **Copy the link**, a
 short address to read out (like `join.svrnme.sh/cedar-otter-moon-lamp-fern`)
 with **Copy the address**, and a QR code for a phone's camera.
@@ -38,7 +38,7 @@ to the group.
 ## Add your phone or another computer
 
 Ana wants House on a phone too. On the home page of Ana's computer, Ana
-presses **Add your phone or another computer**, and opens the link it
+opens House, presses **Invite**, then **Add your phone or another computer**, and opens the link it
 shows on the phone. It joins as Ana, with no name asked. Send this link to
 nobody else. In a terminal:
 
@@ -47,7 +47,7 @@ svrngs link House --device
 ```
 
 On another computer, run `svrngs join <link>`, or paste the link into
-**Join a group** on its home page. On an iPhone, add the page to the Home
+**Join or make a group** on its home page. On an iPhone, add the page to the Home
 Screen first and join from there (see
 [Start](start.md#on-an-iphone-add-it-to-the-home-screen-first)).
 
@@ -57,15 +57,15 @@ name, and stays that way. If people are joining by an invitation right
 now, the first press says this link ends it and makes nothing; press again
 to go ahead.
 
-To see which of your devices are in a group, open **Security** on **This
-computer**, on your home page, then **Your devices**.
+To see which of your devices are in a group, open **Settings** on
+your home page, then **Security** and **Your devices**.
 
 ## Have a guest
 
 Cy's sister Dee is staying for the weekend and wants to watch films from
 Cy's Jellyfin. Dee isn't in the group. On Cy's home page:
 
-1. Press **Have a guest**.
+1. Open the group, press **Invite**, then **Have a guest**.
 2. Choose *For how long, from when they open the link*: 48 hours, 24
    hours or 6 hours.
 3. Press **Make a link for your guest**, and send it in any chat.
@@ -122,7 +122,7 @@ beside **Leave House**, with **Hand it on**.
 
 ## Leave a group
 
-On your home page, press **Leave House**, or in a terminal:
+On your home page, open House's **Manage** and press **Leave House**, or in a terminal:
 
 ```
 svrngs leave House
@@ -152,7 +152,7 @@ svrngs remove sam --group House --joined "2026-10-12 14:03:22 -0700"
 
 ## Be in several groups at once
 
-Each group has its own section on your home page. What you lend reaches
+Your home page shows each group's apps, and each has its own page. What you lend reaches
 only the groups you chose for it, and leaving or being removed from one
 group touches no other. When two groups share a name, the home page tells
 them apart by who made each and since when, and a command takes the first
